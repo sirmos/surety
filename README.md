@@ -23,7 +23,11 @@ Two layers:
 
 **2. In the contract.** Even if a window is open and the client key is stolen, the attacker can only do what the client role allows: approve payment **to the freelancer**. They cannot cancel, refund early, change the recipient or withdraw. There is no function that does any of those.
 
-Honest limits: an open window does not cap token amounts, and the guardian role in this version is an ordinary address, not an on-chain post-quantum signature check. See the roadmap.
+Honest limits: an open window does not cap token amounts, and the guardian role in Surety is an ordinary address, not an on-chain post-quantum signature check. See the roadmap.
+
+## PqcCheck: reading PQ key status from Solidity
+
+`contracts/PqcCheck.sol` is a small separate contract that calls QoreChain's `pqcKeyStatus` precompile (`0x...0A02`) and returns whether an account has a registered post-quantum key. On testnet it reported `registered: true` for the demo account. It is the first step toward making Surety's guardian role depend on a real post-quantum check; Surety itself does not call it yet.
 
 ## Testnet proof (qorechain-diana)
 
@@ -31,7 +35,10 @@ Honest limits: an open window does not cap token amounts, and the guardian role 
 |---|---|
 | Surety contract | `0x97aF5176FFDC5B643C11cC0087504c098C789d94` (`qor1j7h4zahlm3dkg0q3esqgw5zvpxx838v5rlrg6a`) |
 | Test token (MockToken) | `0x7DDe6AB6b3C0434Fd8183073a444F38bD9BCB1dC` (`qor10h0x4d4ncpp5lkqcxpe6g38n30vmevwugjqwfa`) |
+| PqcCheck contract | `0x566B325E3E71333B77BbD3d8067aebb3F55f5150` (`qor12e4nyh37wyenkaam60vqv7htk064752sdf38k6`) |
 | Demo account | `qor19v76tqnmklycx2grdh4p5nr2z2m3n72rd4ezld` |
+
+PqcCheck deployment tx: `0x185dea733019abb7348b51eac274ce259e00768e1d70a04fa04b6ea259546d1d`
 
 Demo run (deal #1, 1,000 test tokens):
 
@@ -63,6 +70,7 @@ PRIVATE_KEY=0x...        # throwaway testnet key only
 
 npm run deploy:testnet
 npx hardhat run scripts/demo-testnet.js --network qoretestnet
+npx hardhat run scripts/deploy-pqc.js --network qoretestnet
 ```
 
 ## Tech
@@ -71,7 +79,7 @@ Solidity 0.8.24, Hardhat, OpenZeppelin 5.0.2. No QoreChain SDK kits are used in 
 
 ## Roadmap: QorePay
 
-- Guardian actions verified on chain with the PQC Verify precompile (documented as active on testnet), so cancel needs a real ML-DSA-87 signature inside the contract.
+- Make Surety's guardian actions depend on an on-chain post-quantum check, using the PQC Verify precompile (documented as active on testnet) and the key-status read from PqcCheck.
 - Real fUSD settlement (fUSD has 6 decimals and needs a bank-coin to ERC-20 conversion).
 - Protected payments with expiry, purpose and refund rules for Nigeria to Ghana trade and freelancer payouts.
 - A simple arbiter for disputes.
