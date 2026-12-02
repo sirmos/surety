@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surety: escrow marketplace for cross-border freelancers</title>
+<meta name="description" content="Hire and get paid across borders. Funds are locked in a QoreChain escrow that a stolen key cannot cancel, redirect or drain.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d17'/%3E%3Cpath d='M32 10l18 7v13c0 12-8 20-18 24C22 50 14 42 14 30V17z' fill='none' stroke='%235eead4' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M24 32l6 6 11-12' fill='none' stroke='%235eead4' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0b0d17; --panel:#121626; --panel2:#171c31; --line:#272d49;
+  --text:#e9ecf8; --muted:#98a1c2; --accent:#5eead4; --accent2:#8b5cf6;
+  --good:#34d399; --warn:#fbbf24; --bad:#f87171; --info:#60a5fa;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 500px at 70% -10%,#1a1f3d 0%,transparent 60%),var(--bg);color:var(--text);
+  font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(28px,4.5vw,44px);letter-spacing:-.02em}
+h2{font-size:22px} h3{font-size:17px}
+p{margin:0 0 .8em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+.hidden{display:none!important}
+.muted{color:var(--muted)} .small{font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(11,13,23,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;min-height:62px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--text)}
+.brand:hover{text-decoration:none}
+.logo{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071018;font-weight:800}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--muted);font:inherit;padding:8px 12px;border-radius:10px;cursor:pointer}
+nav button:hover{color:var(--text);background:var(--panel)}
+nav button.on{color:var(--text);background:var(--panel2)}
+.right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.banner{background:#1b1730;border-bottom:1px solid var(--line);color:#c9bdf7;text-align:center;font-size:13px;padding:6px 12px}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);
+  font:inherit;font-weight:600;padding:9px 15px;border-radius:11px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:#3a4270;text-decoration:none}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#7dd3fc);color:#06141b;border-color:transparent}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.warn{border-color:#6b5316;color:var(--warn)} .btn.danger{border-color:#6b2b2b;color:var(--bad)}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:9px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.chip.good{color:var(--good);border-color:#1f5a46} .chip.warn{color:var(--warn);border-color:#6b5316}
+.chip.bad{color:var(--bad);border-color:#6b2b2b} .chip.info{color:var(--info);border-color:#274a78}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+
+/* layout pieces */
+main{padding:26px 0 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.notice{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--panel);margin-bottom:16px}
+.notice.warn{border-color:#6b5316;background:#241d0b;color:#f6dd9b}
+.notice.err{border-color:#6b2b2b;background:#2a1212;color:#f7b4b4}
+.hero{padding:22px 0 10px}
+.hero p.lead{font-size:18px;color:#c4cae6;max-width:720px}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0 8px}
+.steps3 .card{padding:14px}
+.steps3 b{color:var(--accent)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.stat b{font-size:19px;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.service{display:flex;flex-direction:column;gap:10px}
+.service h3{margin:0}
+.price{font-weight:700;color:var(--accent);font-size:17px}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.who{display:flex;gap:10px;align-items:center}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#334,#445);font-weight:700;flex:none}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+input,select,textarea{width:100%;background:#0e1222;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #2d6f66;border-color:transparent}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:600;font-size:13.5px;margin-bottom:5px}
+.field{margin-bottom:14px}
+.field .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+.checks{display:flex;gap:18px;flex-wrap:wrap}
+.checks label{display:flex;gap:8px;align-items:center;font-weight:500;margin:0}
+.checks input{width:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.two{grid-template-columns:1fr}.right{margin-left:0}}
+.skeleton{height:190px;border-radius:var(--r);background:linear-gradient(90deg,var(--panel) 25%,var(--panel2) 50%,var(--panel) 75%);background-size:200% 100%;animation:sk 1.3s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.empty{text-align:center;padding:36px 18px;color:var(--muted)}
+ol.todo{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+ol.todo li{display:flex;gap:12px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.tick{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:#1c2240;color:var(--muted)}
+.tick.done{background:#12382d;color:var(--good)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px}
+.copy{cursor:pointer;color:var(--accent);background:none;border:0;font:inherit;padding:0 4px}
+details>summary{cursor:pointer;color:var(--muted);margin:6px 0}
+.deal{display:grid;gap:10px}
+.deal .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 16px;font-size:13.5px}
+.deal .meta span{display:block;color:var(--muted);font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:0;max-width:560px;width:calc(100% - 28px)}
+dialog::backdrop{background:rgba(3,4,10,.7)}
+.dlg{padding:20px}
+#toasts{position:fixed;right:14px;bottom:14px;display:grid;gap:8px;z-index:50;max-width:min(420px,calc(100% - 28px))}
+.toast{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--info);border-radius:10px;padding:10px 13px;box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:14px}
+.toast.ok{border-left-color:var(--good)} .toast.err{border-left-color:var(--bad)}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
+.sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.pill{display:inline-block;background:#1c2240;border-radius:7px;padding:1px 8px;font-size:12px;color:#c9d0f0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#market"><span class="logo">S</span>Surety</a>
+    <nav id="nav">
+      <button data-tab="market" class="on">Marketplace</button>
+      <button data-tab="profile">My profile</button>
+      <button data-tab="deals">My deals</button>
+      <button data-tab="about">How it works</button>
+    </nav>
+    <div class="right">
+      <span id="winChip" class="chip hidden"></span>
+      <span id="balChip" class="chip hidden"></span>
+      <button id="connectBtn" class="btn primary">Connect wallet</button>
+    </div>
+  </div>
+</header>
+<div class="banner">QoreChain testnet demo · test tokens have no value · everything you enter here is public on chain</div>
+
+<main class="wrap">
+  <div id="fatal" class="notice err hidden">
+    Could not load the ethers library. Check your connection, or put <code>ethers.umd.min.js</code> next to this page.
+  </div>
+  <div id="cfgWarn" class="notice warn hidden"></div>
+
+  <section id="tab-market">
+    <div class="hero">
+      <h1>Hire and get paid across borders, without trusting a stranger.</h1>
+      <p class="lead">Funds are locked in a QoreChain escrow before work starts. Terms can't be rewritten, and a stolen key can't cancel the deal, redirect the money or drain it.</p>
+      <div class="steps3">
+        <div class="card"><b>1 · Lock</b><br><span class="muted">The client locks the payment in escrow. The freelancer sees it is there.</span></div>
+        <div class="card"><b>2 · Deliver</b><br><span class="muted">The freelancer does the work and marks it delivered.</span></div>
+        <div class="card"><b>3 · Release</b><br><span class="muted">The client approves and the funds go to the freelancer. If the client goes silent, the freelancer can claim after a review window.</span></div>
+      </div>
+    </div>
+    <div id="onboard"></div>
+    <div id="stats" class="stats"></div>
+    <div class="filters">
+      <div style="flex:2;min-width:200px"><input id="q" type="search" placeholder="Search services, skills or names" aria-label="Search"></div>
+      <div style="flex:1;min-width:160px"><select id="cat" aria-label="Category"></select></div>
+      <button id="reload" class="btn">Refresh</button>
+    </div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section id="tab-profile" class="hidden"></section>
+  <section id="tab-deals" class="hidden"></section>
+
+  <section id="tab-about" class="hidden">
+    <h2>How Surety works</h2>
+    <div class="sec" style="margin-bottom:18px">
+      <div class="card"><h3>Client</h3><p class="muted">Picks a service and locks the payment. The freelancer, refund address, guardian, amount and deadline are fixed at that moment. The client can only approve a payment to the freelancer. There is no function that changes the recipient or withdraws the money.</p></div>
+      <div class="card"><h3>Freelancer</h3><p class="muted">Sees the funds locked, does the work, then marks it delivered. If the client stays silent after the review window, the freelancer can claim the payment.</p></div>
+      <div class="card"><h3>Guardian</h3><p class="muted">A separate account that can cancel a deal before delivery, sending the money back to the pre-set refund address. On this demo the guardian is a QoreX account protected by a post-quantum key.</p></div>
+    </div>
+    <h2>Why a stolen key is not enough</h2>
+    <div class="sec" style="margin-bottom:18px">
+      <div class="card"><h3>1. On the chain</h3><p class="muted">QoreChain's EVM lane only admits a transaction from an account that has a registered ML-DSA-87 post-quantum key and an open authorisation window. Only that post-quantum key can open a window, so a classical key alone gets refused.</p></div>
+      <div class="card"><h3>2. In the contract</h3><p class="muted">Even if a window is open and the client's key is stolen, the thief can only approve payment <em>to the freelancer</em>. They cannot cancel, refund early, change the recipient or withdraw.</p></div>
+    </div>
+    <div class="card" style="margin-bottom:18px">
+      <h3>Honest limits</h3>
+      <p class="muted" style="margin:0">An open window does not cap token amounts. The guardian is an ordinary address in this version; it is not yet checked with an on-chain post-quantum signature. Test tokens (tUSD) are a demo token and have no value. Profiles and listings are public on chain, so never enter private information.</p>
+    </div>
+    <h2>Links</h2>
+    <p>
+      <a href="https://github.com/sirmos/surety" target="_blank" rel="noopener">Source code</a> ·
+      <a href="https://docs.qorechain.io/getting-started/deploy-in-5-minutes" target="_blank" rel="noopener">EVM window guide</a> ·
+      <a href="https://dashboard.qorechain.io/faucet" target="_blank" rel="noopener">Testnet faucet</a> ·
+      <a href="https://dashboard.qorechain.io/explorer" target="_blank" rel="noopener">Explorer</a>
+      <span class="muted small">(set the explorer's network to Testnet)</span>
+    </p>
+    <h2>Contracts (qorechain-diana)</h2>
+    <div class="card small" id="contracts"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">Surety · built for Build Before Q-Day · testnet only. No real money.</div></footer>
+
+<dialog id="hireDlg"></dialog>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="ethers.umd.min.js"></script>
+<script>if(!window.ethers){document.write('<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"><\/script>');}</script>
+<script>
+(function(){
+"use strict";
+
+/* ===================== config ===================== */
+const CFG = {
+  chainId: 9800,
+  chainHex: "0x2648",
+  chainName: "QoreChain Testnet (diana)",
+  rpc: "https://evm-testnet.qore.host",
+  api: "https://api-testnet.qore.host",
+  surety: "0x97aF5176FFDC5B643C11cC0087504c098C789d94",
+  token: "0x7DDe6AB6b3C0434Fd8183073a444F38bD9BCB1dC",
+  market: "0x52C491ccfa73bD1b532D74490d9BFa7A1a053F7B",
+  guardian: "0x2B3Da5827bb7C98329036dEa1A4c6a12B719F943",
+  tokenSymbol: "tUSD",
+  tokenDecimals: 18,
+  faucet: "https://dashboard.qorechain.io/faucet",
+  explorerTx: "https://dashboard.qorechain.io/explorer/tx/",
+  explorerAddr: "https://dashboard.qorechain.io/explorer/address/",
+  qorexDocs: "https://docs.qorechain.io/qorex",
+  windowGuide: "https://docs.qorechain.io/getting-started/deploy-in-5-minutes"
+};
+const MARKET_OK = /^0x[0-9a-fA-F]{40}$/.test(CFG.market);
+const CATEGORIES = ["Development","Design","Writing","Translation","Marketing","Consulting","Other"];
+const LIMITS = { name:60, bio:600, skills:200, country:40, link:120, title:100, desc:800 };
+const STATE = ["None","Funded","Delivered","Released","Refunded","Cancelled"];
+
+const PROFILE_T = "tuple(string name,string bio,string skills,string country,string link,bool isFreelancer,bool isClient,uint64 updatedAt)";
+const SERVICE_T = "tuple(uint256 id,address owner,string title,string description,string category,address token,uint256 price,uint32 deliveryDays,bool active,uint64 createdAt)";
+const DEAL_T = "tuple(uint256 id,address client,address freelancer,address refundTo,address guardian,address token,uint256 amount,uint64 deliverBy,uint64 reviewUntil,uint8 state)";
+const ERRS = [
+  "error InvalidInput()","error NotFreelancer()","error NotOwner()","error NoSuchService()",
+  "error InvalidParams()","error WrongState()","error NotAllowed()","error TooEarly()"
+];
+const ABI_MARKET = [
+  "function serviceCount() view returns (uint256)",
+  "function memberCount() view returns (uint256)",
+  "function hasProfile(address user) view returns (bool)",
+  "function getProfile(address user) view returns (" + PROFILE_T + ")",
+  "function getProfiles(address[] users) view returns (" + PROFILE_T + "[])",
+  "function getServices(uint256 start,uint256 count) view returns (" + SERVICE_T + "[])",
+  "function getDeals(uint256 start,uint256 count) view returns (" + DEAL_T + "[])",
+  "function setProfile(tuple(string name,string bio,string skills,string country,string link,bool isFreelancer,bool isClient) input)",
+  "function createService(tuple(string title,string description,string category,address token,uint256 price,uint32 deliveryDays) s) returns (uint256)",
+  "function setServiceActive(uint256 id,bool active)"
+].concat(ERRS);
+const ABI_SURETY = [
+  "function createDeal(address freelancer,address refundTo,address guardian,address token,uint256 amount,uint64 deliverBy) returns (uint256)",
+  "function markDelivered(uint256 id)",
+  "function approve(uint256 id)",
+  "function claimAfterReview(uint256 id)",
+  "function refundAfterExpiry(uint256 id)",
+  "function cancel(uint256 id)",
+  "function dealCount() view returns (uint256)"
+].concat(ERRS);
+const ABI_TOKEN = [
+  "function balanceOf(address) view returns (uint256)",
+  "function allowance(address owner,address spender) view returns (uint256)",
+  "function approve(address spender,uint256 amount) returns (bool)",
+  "function mint(address to,uint256 amount)"
+];
+
+/* ===================== helpers ===================== */
+const $ = (s, r) => (r || document).querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  if(props) for(const [k, v] of Object.entries(props)){
+    if(v == null || v === false) continue;
+    if(k === "class") e.className = v;
+    else if(k === "on"){ for(const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn); }
+    else if(k === "style") e.setAttribute("style", v);
+    else if(k in e && k !== "list"){ try{ e[k] = v; }catch(_){ e.setAttribute(k, v); } }
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for(const kid of kids.flat(Infinity)){
+    if(kid == null || kid === false) continue;
+    e.append(kid && kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return e;
+}
+const short = a => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+const sameAddr = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
+function safeLink(u){
+  try{ const x = new URL(u); return x.protocol === "https:" ? x.href : null; }catch(_){ return null; }
+}
+function fmtAmt(v, dec){
+  const s = ethers.formatUnits(v, dec == null ? CFG.tokenDecimals : dec);
+  const parts = s.split("."); const i = parts[0]; const f = (parts[1] || "").slice(0, 2).replace(/0+$/, "");
+  const fi = i.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return f ? fi + "." + f : fi;
+}
+function fmtQor(v){
+  const n = Number(ethers.formatEther(v));
+  return n >= 100 ? n.toFixed(0) : n.toFixed(2);
+}
+function fmtDate(sec){
+  return new Date(Number(sec) * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+function fmtLeft(sec){
+  if(sec <= 0) return "now";
+  const d = Math.floor(sec / 86400), hh = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
+  if(d > 0) return d + "d " + hh + "h";
+  if(hh > 0) return hh + "h " + m + "m";
+  return Math.max(1, m) + "m";
+}
+
+/* 0x address -> qor1 address (the faucet only accepts qor1) */
+const B32 = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+function toQor(addr){
+  const hex = addr.replace(/^0x/, "");
+  const bytes = []; for(let i = 0; i < hex.length; i += 2) bytes.push(parseInt(hex.slice(i, 2 + i), 16));
+  const data = []; let acc = 0, bits = 0;
+  for(const v of bytes){ acc = (acc << 8) | v; bits += 8; while(bits >= 5){ bits -= 5; data.push((acc >> bits) & 31); } acc &= (1 << bits) - 1; }
+  if(bits > 0) data.push((acc << (5 - bits)) & 31);
+  const G = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+  const hrp = "qor";
+  const exp = []; for(const c of hrp) exp.push(c.charCodeAt(0) >> 5); exp.push(0); for(const c of hrp) exp.push(c.charCodeAt(0) & 31);
+  let chk = 1;
+  for(const x of exp.concat(data, [0, 0, 0, 0, 0, 0])){
+    const b = chk >> 25; chk = ((chk & 0x1ffffff) << 5) ^ x;
+    for(let i = 0; i < 5; i++) if((b >> i) & 1) chk ^= G[i];
+  }
+  chk ^= 1;
+  const tail = []; for(let i = 0; i < 6; i++) tail.push((chk >> (5 * (5 - i))) & 31);
+  return hrp + "1" + data.concat(tail).map(x => B32[x]).join("");
+}
+
+/* rate-limited, retrying reads (the public RPC limits concurrent requests) */
+const BUSY = /too many concurrent|429|503|timeout|ECONNRESET|fetch failed|failed to fetch|HH110/i;
+let active = 0; const queue = [];
+function limited(fn){ return new Promise((res, rej) => { queue.push({ fn, res, rej }); pump(); }); }
+function pump(){ while(active < 2 && queue.length){ const j = queue.shift(); active++; runJob(j); } }
+async function runJob(j){
+  try{ j.res(await retry(j.fn)); }catch(e){ j.rej(e); }finally{ active--; pump(); }
+}
+async function retry(fn, tries){
+  tries = tries || 6;
+  for(let i = 1; ; i++){
+    try{ return await fn(); }
+    catch(e){
+      if(i < tries && BUSY.test(String((e && e.message) || e) + " " + String((e && e.shortMessage) || ""))){ await sleep(i * 1500); continue; }
+      throw e;
+    }
+  }
+}
+
+function friendly(e){
+  const m = String((e && (e.shortMessage || e.message)) || e || "Unknown error");
+  const rv = e && e.revert && e.revert.name;
+  const map = {
+    NotAllowed: "You are not allowed to do that on this deal.",
+    TooEarly: "Too early: the deadline or review window has not passed yet.",
+    WrongState: "This deal is not in the right state for that action.",
+    InvalidParams: "Invalid deal terms. The guardian must be different from both the client and the freelancer, and no address can be empty.",
+    InvalidInput: "Some of the values are not valid. Check the lengths and numbers.",
+    NotFreelancer: "Only freelancers can post services. Save your profile with “I offer services” ticked first.",
+    NotOwner: "Only the owner of this listing can change it.",
+    NoSuchService: "That listing does not exist."
+  };
+  if(rv && map[rv]) return map[rv];
+  for(const k of Object.keys(map)) if(new RegExp("\\b" + k + "\\b").test(m)) return map[k];
+  if((e && (e.code === "ACTION_REJECTED" || e.code === 4001)) || /user rejected|user denied/i.test(m)) return "You cancelled the request in your wallet.";
+  if(/no open EVM authorisation window/i.test(m)) return "Your EVM window is closed or has expired. Open a new one in QoreX (choose “Any contract”), then try again.";
+  if(/window exhausted/i.test(m)) return "Your EVM window ran out of transactions or spending cap. Open a new one in QoreX with larger limits.";
+  if(/does not admit this transaction|native QOR transfers only/i.test(m)) return "Your EVM window only allows QOR transfers. Reopen it in QoreX and choose “Any contract”.";
+  if(/post-quantum key/i.test(m)) return "This account has no registered post-quantum key yet. Open an EVM window in QoreX, which registers it for you.";
+  if(/insufficient funds/i.test(m)) return "Not enough QOR to pay the network fee. Get test QOR from the faucet.";
+  if(/nonce too low/i.test(m)) return "Your wallet's nonce is out of date. Open the EVM window first, then in MetaMask use Settings, Advanced, Clear activity tab data, and retry.";
+  return m.length > 240 ? m.slice(0, 240) + "…" : m;
+}
+
+function toast(msg, kind, link){
+  const t = h("div", { class: "toast " + (kind || "") }, msg, link ? [" ", h("a", { href: link.href, target: "_blank", rel: "noopener" }, link.text)] : null);
+  $("#toasts").append(t);
+  setTimeout(() => t.remove(), kind === "err" ? 14000 : 8000);
+}
+
+/* ===================== state ===================== */
+const S = {
+  eth: null, provider: null, signer: null, account: null,
+  read: null, M: null, S: null, T: null,
+  services: [], profiles: new Map(), deals: [], stats: null,
+  marketState: "idle", marketErr: "", dealsState: "idle", dealsErr: "",
+  qorBal: null, tokBal: null, win: null,
+  blockTs: 0, blockAt: 0, tab: "market", filter: { cat: "All", q: "" }
+};
+const chainNow = () => S.blockTs ? S.blockTs + (Date.now() - S.blockAt) / 1000 : Date.now() / 1000;
+
+function publicProvider(){
+  const net = ethers.Network.from(CFG.chainId);
+  return new ethers.JsonRpcProvider(CFG.rpc, net, { staticNetwork: net, batchMaxCount: 1 });
+}
+function bind(){
+  S.S = new ethers.Contract(CFG.surety, ABI_SURETY, S.read);
+  S.T = new ethers.Contract(CFG.token, ABI_TOKEN, S.read);
+  S.M = MARKET_OK ? new ethers.Contract(CFG.market, ABI_MARKET, S.read) : null;
+}
+
+const toProfile = p => ({
+  name: p.name, bio: p.bio, skills: p.skills, country: p.country, link: p.link,
+  isFreelancer: p.isFreelancer, isClient: p.isClient, updatedAt: Number(p.updatedAt)
+});
+const toService = s => ({
+  id: Number(s.id), owner: ethers.getAddress(s.owner), title: s.title, description: s.description,
+  category: s.category, token: ethers.getAddress(s.token), price: s.price,
+  deliveryDays: Number(s.deliveryDays), active: s.active, createdAt: Number(s.createdAt)
+});
+const toDeal = d => ({
+  id: Number(d.id), client: ethers.getAddress(d.client), freelancer: ethers.getAddress(d.freelancer),
+  refundTo: ethers.getAddress(d.refundTo), guardian: ethers.getAddress(d.guardian),
+  token: ethers.getAddress(d.token), amount: d.amount, deliverBy: Number(d.deliverBy),
+  reviewUntil: Number(d.reviewUntil), state: Number(d.state)
+});
+
+/* ===================== wallet ===================== */
+function pickProvider(){
+  const w = window.ethereum;
+  if(!w) return null;
+  if(Array.isArray(w.providers)){ const mm = w.providers.find(p => p.isMetaMask); if(mm) return mm; }
+  return w;
+}
+async function ensureChain(eth){
+  const cur = await eth.request({ method: "eth_chainId" });
+  if(parseInt(cur, 16) === CFG.chainId) return;
+  try{
+    await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CFG.chainHex }] });
+  }catch(e){
+    if(e && (e.code === 4902 || /unrecognized chain|not been added/i.test(String(e.message)))){
+      await eth.request({ method: "wallet_addEthereumChain", params: [{
+        chainId: CFG.chainHex, chainName: CFG.chainName,
+        nativeCurrency: { name: "QOR", symbol: "QOR", decimals: 18 }, rpcUrls: [CFG.rpc]
+      }] });
+    } else throw e;
+  }
+  const after = await eth.request({ method: "eth_chainId" });
+  if(parseInt(after, 16) !== CFG.chainId) throw new Error("Please switch your wallet to " + CFG.chainName + " (chain id 9800).");
+}
+async function connect(silent){
+  const eth = pickProvider();
+  if(!eth){
+    if(!silent) toast("No browser wallet found. Install MetaMask, then import the same recovery phrase you use in QoreX.", "err");
+    return false;
+  }
+  try{
+    const accts = await eth.request({ method: silent ? "eth_accounts" : "eth_requestAccounts" });
+    if(!accts || !accts.length) return false;
+    await ensureChain(eth);
+    S.eth = eth;
+    S.provider = new ethers.BrowserProvider(eth);
+    S.signer = await S.provider.getSigner();
+    S.account = ethers.getAddress(accts[0]);
+    S.read = S.provider;
+    bind();
+    eth.on && eth.on("accountsChanged", () => location.reload());
+    eth.on && eth.on("chainChanged", () => location.reload());
+    renderConnect();
+    await Promise.all([loadMarket(), refreshAccount()]);
+    if(S.tab === "deals") loadDeals();
+    renderProfile();
+    return true;
+  }catch(e){
+    if(!silent) toast(friendly(e), "err");
+    return false;
+  }
+}
+async function needWallet(){
+  if(S.account) return true;
+  return await connect(false);
+}
+
+async function refreshAccount(){
+  if(!S.account) return;
+  try{ S.qorBal = await limited(() => S.read.getBalance(S.account)); }catch(_){}
+  try{ S.tokBal = await limited(() => S.T.balanceOf(S.account)); }catch(_){}
+  renderChips(); renderOnboard();
+  checkWindow();
+}
+async function checkWindow(){
+  if(!S.account) return;
+  try{
+    const r = await fetch(CFG.api + "/qorechain/pqc/v1/evm_window/" + toQor(S.account), { cache: "no-store" });
+    if(!r.ok) throw new Error("http " + r.status);
+    const j = await r.json();
+    S.win = (j && j.found && j.live) ? {
+      state: j.native_only ? "scoped" : (Number(j.remaining_txs) <= 2 ? "low" : "open"),
+      txs: Number(j.remaining_txs), blocks: Number(j.remaining_blocks)
+    } : { state: "closed" };
+  }catch(_){ S.win = { state: "unknown" }; }
+  renderChips(); renderOnboard();
+}
+async function refreshChainTime(){
+  try{
+    const b = await limited(() => S.read.getBlock("latest"));
+    if(b){ S.blockTs = Number(b.timestamp); S.blockAt = Date.now(); }
+  }catch(_){}
+}
+
+/* ===================== data loading ===================== */
+async function loadProfiles(addrs){
+  if(!S.M) return;
+  const need = [...new Set(addrs)].filter(a => !S.profiles.has(a));
+  for(let i = 0; i < need.length; i += 40){
+    const chunk = need.slice(i, i + 40);
+    const res = await limited(() => S.M.getProfiles(chunk));
+    chunk.forEach((a, k) => S.profiles.set(a, toProfile(res[k])));
+  }
+}
+async function loadMarket(){
+  if(!S.read) S.read = publicProvider();
+  if(!S.S) bind();
+  if(!MARKET_OK){ S.marketState = "unconfigured"; renderMarket(); renderStats(); return; }
+  S.marketState = "loading"; renderMarket();
+  try{
+    const sc = Number(await limited(() => S.M.serviceCount()));
+    const mc = Number(await limited(() => S.M.memberCount()));
+    const dc = Number(await limited(() => S.S.dealCount()));
+    S.stats = { services: sc, members: mc, deals: dc };
+    const list = [];
+    for(let start = 1; start <= sc; start += 50){
+      const page = await limited(() => S.M.getServices(start, 50));
+      for(const s of page) list.push(toService(s));
+    }
+    S.services = list;
+    S.profiles.clear();
+    await loadProfiles(list.map(s => s.owner).concat(S.account ? [S.account] : []));
+    await refreshChainTime();
+    S.marketState = "ok";
+  }catch(e){
+    console.error(e); S.marketState = "error"; S.marketErr = friendly(e);
+  }
+  renderMarket(); renderStats(); renderProfile();
+}
+async function loadDeals(){
+  if(!S.account || !S.M) { renderDeals(); return; }
+  S.dealsState = "loading"; renderDeals();
+  try{
+    const total = Number(await limited(() => S.S.dealCount()));
+    const mine = [];
+    for(let start = 1; start <= total; start += 50){
+      const page = await limited(() => S.M.getDeals(start, 50));
+      for(const raw of page){
+        const d = toDeal(raw);
+        if(sameAddr(d.client, S.account) || sameAddr(d.freelancer, S.account) || sameAddr(d.guardian, S.account)) mine.push(d);
+      }
+    }
+    mine.sort((a, b) => b.id - a.id);
+    S.deals = mine;
+    await loadProfiles(mine.flatMap(d => [d.client, d.freelancer]));
+    await refreshChainTime();
+    S.dealsState = "ok";
+  }catch(e){
+    console.error(e); S.dealsState = "error"; S.dealsErr = friendly(e);
+  }
+  renderDeals();
+}
+
+/* ===================== transactions ===================== */
+async function waitReceipt(hash){
+  for(let i = 0; i < 90; i++){
+    try{
+      const r = await S.provider.getTransactionReceipt(hash);
+      if(r){ if(r.status !== 1) throw new Error("The transaction was mined but failed on chain."); return r; }
+    }catch(e){ if(/failed on chain/.test(String(e.message))) throw e; }
+    await sleep(2500);
+  }
+  throw new Error("Timed out waiting for confirmation. Check the explorer for the transaction.");
+}
+async function send(label, contract, fn, args, fallbackGas){
+  const c = contract.connect(S.signer);
+  let gasLimit;
+  try{
+    const est = await c[fn].estimateGas(...args);
+    gasLimit = (est * 13n) / 10n + 20000n;
+  }catch(e){
+    const msg = String((e && e.message) || e);
+    if((e && (e.code === "CALL_EXCEPTION" || e.revert)) || /revert/i.test(msg)) throw e;
+    gasLimit = fallbackGas;
+  }
+  const tx = await c[fn](...args, { gasLimit });
+  toast(label + ": submitted. Waiting for confirmation…", "", { href: CFG.explorerTx + tx.hash, text: "View" });
+  await waitReceipt(tx.hash);
+  toast(label + ": confirmed.", "ok", { href: CFG.explorerTx + tx.hash, text: "View" });
+  return tx;
+}
+async function run(btn, fn){
+  let label;
+  if(btn){ btn.disabled = true; label = btn.textContent; btn.textContent = "Working…"; }
+  try{ await fn(); }
+  catch(e){ console.error(e); toast(friendly(e), "err"); }
+  finally{ if(btn){ btn.disabled = false; btn.textContent = label; } }
+}
+
+/* ===================== rendering ===================== */
+function renderConnect(){
+  const b = $("#connectBtn");
+  if(S.account){ b.textContent = short(S.account); b.className = "btn"; b.title = S.account; }
+  else { b.textContent = "Connect wallet"; b.className = "btn primary"; b.removeAttribute("title"); }
+}
+function renderChips(){
+  const w = $("#winChip"), b = $("#balChip");
+  if(!S.account){ w.classList.add("hidden"); b.classList.add("hidden"); return; }
+  b.classList.remove("hidden");
+  b.textContent = (S.qorBal != null ? fmtQor(S.qorBal) : "…") + " QOR";
+  b.className = "chip" + (S.qorBal != null && S.qorBal < ethers.parseEther("0.2") ? " warn" : "");
+  w.classList.remove("hidden");
+  const ws = S.win ? S.win.state : "unknown";
+  const dot = h("span", { class: "dot" });
+  const text = { open: "EVM window open · " + (S.win && S.win.txs) + " txs left",
+    low: "EVM window almost used up · " + (S.win && S.win.txs) + " txs left",
+    scoped: "EVM window: QOR transfers only, reopen with “Any contract”",
+    closed: "No open EVM window. Open one in QoreX",
+    unknown: "EVM window: unknown. Open one in QoreX" }[ws];
+  w.className = "chip " + ({ open: "good", low: "warn", scoped: "warn", closed: "bad", unknown: "info" }[ws]);
+  w.replaceChildren(dot, text);
+}
+function avatar(name){ return h("div", { class: "avatar" }, (name || "?").trim().charAt(0).toUpperCase() || "?"); }
+
+function copyBtn(text){
+  return h("button", { class: "copy", type: "button", on: { click: async () => {
+    try{ await navigator.clipboard.writeText(text); toast("Copied.", "ok"); }catch(_){ toast("Copy failed. Select the text and copy it by hand.", "err"); }
+  } } }, "Copy");
+}
+
+function renderOnboard(){
+  const box = $("#onboard");
+  const hasQor = S.qorBal != null && S.qorBal >= ethers.parseEther("0.2");
+  const winOk = !!S.win && (S.win.state === "open" || S.win.state === "low");
+  const hasTok = S.tokBal != null && S.tokBal > 0n;
+  const items = [
+    { done: !!S.account, title: "Set up your wallets",
+      body: [h("span", { class: "muted" }, "Create an Ethereum (coin 60) account in "), h("a", { href: CFG.qorexDocs, target: "_blank", rel: "noopener" }, "QoreX"),
+        h("span", { class: "muted" }, " on Testnet, and import the same recovery phrase into MetaMask. QoreX opens the window; MetaMask signs here.")] },
+    { done: hasQor, title: "Get test QOR for network fees",
+      body: [h("span", { class: "muted" }, "The faucet needs sign-in and a "), h("code", null, "qor1…"), h("span", { class: "muted" }, " address. "),
+        h("a", { class: "btn sm", href: CFG.faucet, target: "_blank", rel: "noopener" }, "Open faucet ↗"),
+        S.account ? h("div", { class: "small", style: "margin-top:6px" }, "Your qor1 address: ", h("span", { class: "mono" }, toQor(S.account)), copyBtn(toQor(S.account))) : null] },
+    { done: winOk, title: "Open an EVM window in QoreX",
+      body: [h("span", { class: "muted" }, "Tap “MetaMask on QoreChain”, choose "), h("b", null, "Any contract"), h("span", { class: "muted" }, ", 3000 blocks, 20 transactions, cap 10 QOR. "),
+        h("a", { href: CFG.windowGuide, target: "_blank", rel: "noopener" }, "Guide ↗")] },
+    { done: !!S.account, title: "Connect MetaMask here",
+      body: [h("span", { class: "muted" }, "The button at the top right adds the QoreChain testnet (chain id 9800) to MetaMask for you.")] },
+    { done: hasTok, title: "Get free test dollars (" + CFG.tokenSymbol + ")",
+      body: [h("span", { class: "muted" }, "A demo token with no value, used to pay for services. "),
+        h("button", { class: "btn sm", on: { click: ev => run(ev.currentTarget, mintTokens) } }, "Get 1,000 " + CFG.tokenSymbol)] }
+  ];
+  const doneCount = items.filter(i => i.done).length;
+  const ol = h("ol", { class: "todo" }, items.map((it, i) =>
+    h("li", null, h("div", { class: "tick" + (it.done ? " done" : "") }, it.done ? "✓" : String(i + 1)),
+      h("div", { class: "grow" }, h("b", null, it.title), h("div", null, it.body)))));
+  box.replaceChildren(h("details", { class: "card", open: doneCount < 5 },
+    h("summary", null, h("b", { style: "color:var(--text)" }, "Get set up"), " · " + doneCount + " of 5 done"), ol));
+}
+function renderStats(){
+  const el = $("#stats");
+  if(!S.stats){ el.replaceChildren(); return; }
+  const st = (n, l) => h("div", { class: "stat" }, h("b", null, String(n)), h("span", { class: "muted small" }, l));
+  el.replaceChildren(st(S.stats.services, "services listed"), st(S.stats.members, "members"), st(S.stats.deals, "escrow deals"));
+}
+
+function serviceCard(s){
+  const p = S.profiles.get(s.owner);
+  const nm = (p && p.name) || short(s.owner);
+  const mine = sameAddr(s.owner, S.account);
+  const link = p && p.link ? safeLink(p.link) : null;
+  return h("article", { class: "card service" },
+    h("div", { class: "row between" }, h("span", { class: "pill" }, s.category || "Other"), h("span", { class: "price" }, fmtAmt(s.price) + " " + CFG.tokenSymbol)),
+    h("h3", null, s.title),
+    h("p", { class: "muted clamp" }, s.description || "No description."),
+    h("div", { class: "who" }, avatar(nm),
+      h("div", null, h("strong", null, link ? h("a", { href: link, target: "_blank", rel: "noopener noreferrer nofollow" }, nm) : nm),
+        h("div", { class: "muted small" }, [p && p.country, p && p.skills].filter(Boolean).join(" · ") || short(s.owner)))),
+    h("div", { class: "row between" },
+      h("span", { class: "muted small" }, "Delivery in " + s.deliveryDays + " day" + (s.deliveryDays === 1 ? "" : "s")),
+      mine ? h("span", { class: "chip" }, "Your service")
+           : h("button", { class: "btn primary sm", on: { click: () => openHire(s) } }, "Hire")));
+}
+function renderMarket(){
+  const g = $("#grid");
+  const warn = $("#cfgWarn");
+  if(!MARKET_OK){
+    warn.classList.remove("hidden");
+    warn.textContent = "The marketplace contract address is not set yet. Run the deploy script, which fills it in automatically.";
+  } else warn.classList.add("hidden");
+
+  if(S.marketState === "loading" || S.marketState === "idle"){
+    g.replaceChildren(h("div", { class: "skeleton" }), h("div", { class: "skeleton" }), h("div", { class: "skeleton" })); return;
+  }
+  if(S.marketState === "unconfigured"){ g.replaceChildren(); return; }
+  if(S.marketState === "error"){
+    g.replaceChildren(h("div", { class: "notice err", style: "grid-column:1/-1" },
+      h("b", null, "Could not load the marketplace. "), S.marketErr, " ",
+      h("div", { class: "row", style: "margin-top:8px" },
+        h("button", { class: "btn sm", on: { click: loadMarket } }, "Try again"),
+        S.account ? null : h("button", { class: "btn sm primary", on: { click: () => connect(false) } }, "Connect wallet to load via MetaMask")))); return;
+  }
+  const q = S.filter.q.trim().toLowerCase();
+  const list = S.services.filter(s => {
+    if(!s.active) return false;
+    if(S.filter.cat !== "All" && s.category !== S.filter.cat) return false;
+    if(!q) return true;
+    const p = S.profiles.get(s.owner) || {};
+    return [s.title, s.description, s.category, p.name, p.skills, p.country].join(" ").toLowerCase().includes(q);
+  }).reverse();
+  if(!list.length){
+    g.replaceChildren(h("div", { class: "card empty", style: "grid-column:1/-1" },
+      S.services.length ? "No services match your search." : "No services yet. Be the first: create a freelancer profile and post a service.",
+      h("div", { style: "margin-top:12px" }, h("button", { class: "btn primary", on: { click: () => showTab("profile") } }, "Create a profile")))); return;
+  }
+  g.replaceChildren(...list.map(serviceCard));
+}
+
+/* ---------- profile tab ---------- */
+function field(label, input, hint){
+  return h("div", { class: "field" }, h("label", null, label), input, hint ? h("div", { class: "hint" }, hint) : null);
+}
+function renderProfile(){
+  const box = $("#tab-profile");
+  if(!S.account){
+    box.replaceChildren(h("div", { class: "card empty" }, h("p", null, "Connect your wallet to create or edit your profile."),
+      h("button", { class: "btn primary", on: { click: () => connect(false) } }, "Connect wallet"))); return;
+  }
+  if(!MARKET_OK){ box.replaceChildren(h("div", { class: "notice warn" }, "Marketplace contract is not configured yet.")); return; }
+  const p = S.profiles.get(S.account);
+  const has = p && p.updatedAt > 0;
+  const f = {
+    name: h("input", { maxLength: LIMITS.name, value: has ? p.name : "", placeholder: "Your name or studio name" }),
+    country: h("input", { maxLength: LIMITS.country, value: has ? p.country : "", placeholder: "Nigeria" }),
+    skills: h("input", { maxLength: LIMITS.skills, value: has ? p.skills : "", placeholder: "Solidity, React, UI design" }),
+    link: h("input", { maxLength: LIMITS.link, value: has ? p.link : "", placeholder: "https://… (portfolio or X profile, optional)" }),
+    bio: h("textarea", { maxLength: LIMITS.bio, placeholder: "What you do and how you work" }),
+    fl: h("input", { type: "checkbox", checked: has ? p.isFreelancer : true }),
+    cl: h("input", { type: "checkbox", checked: has ? p.isClient : false })
+  };
+  f.bio.value = has ? p.bio : "";
+  const save = h("button", { class: "btn primary", on: { click: ev => run(ev.currentTarget, async () => {
+    const link = f.link.value.trim();
+    if(!f.name.value.trim()) throw new Error("Please enter a name.");
+    if(!f.fl.checked && !f.cl.checked) throw new Error("Pick at least one role.");
+    if(link && !safeLink(link)) throw new Error("The link must start with https://");
+    await send("Save profile", S.M, "setProfile", [{
+      name: f.name.value.trim(), bio: f.bio.value.trim(), skills: f.skills.value.trim(), country: f.country.value.trim(),
+      link, isFreelancer: f.fl.checked, isClient: f.cl.checked
+    }], 1200000n);
+    S.profiles.delete(S.account);
+    await loadProfiles([S.account]);
+    await refreshAccount();
+    renderProfile(); renderMarket();
+  }) } }, has ? "Update profile" : "Create profile");
+
+  const parts = [
+    h("h2", null, has ? "Your profile" : "Create your profile"),
+    h("p", { class: "muted" }, "Profiles are stored on the QoreChain testnet and are public. Don't put private details here."),
+    h("div", { class: "card" },
+      h("div", { class: "two" }, field("Name", f.name), field("Country", f.country)),
+      field("Skills", f.skills, "Comma separated"),
+      field("Link", f.link),
+      field("About you", f.bio),
+      h("div", { class: "field" }, h("label", null, "I want to…"),
+        h("div", { class: "checks" }, h("label", null, f.fl, "offer services (freelancer)"), h("label", null, f.cl, "hire people (client)"))),
+      save)
+  ];
+  if(has && p.isFreelancer) parts.push(servicesPanel());
+  box.replaceChildren(...parts);
+}
+function servicesPanel(){
+  const f = {
+    title: h("input", { maxLength: LIMITS.title, placeholder: "e.g. Build your landing page" }),
+    cat: h("select", null, CATEGORIES.map(c => h("option", { value: c }, c))),
+    desc: h("textarea", { maxLength: LIMITS.desc, placeholder: "What the client gets" }),
+    price: h("input", { type: "number", min: "1", step: "any", placeholder: "250" }),
+    days: h("input", { type: "number", min: "1", max: "365", step: "1", value: "7" })
+  };
+  const post = h("button", { class: "btn primary", on: { click: ev => run(ev.currentTarget, async () => {
+    const title = f.title.value.trim();
+    if(!title) throw new Error("Give your service a title.");
+    let price;
+    try{ price = ethers.parseUnits(String(f.price.value || "0"), CFG.tokenDecimals); }catch(_){ throw new Error("Enter a valid price."); }
+    if(price <= 0n) throw new Error("The price must be above zero.");
+    const days = parseInt(f.days.value, 10);
+    if(!(days >= 1 && days <= 365)) throw new Error("Delivery time must be 1 to 365 days.");
+    await send("Post service", S.M, "createService", [{
+      title, description: f.desc.value.trim(), category: f.cat.value, token: CFG.token, price, deliveryDays: days
+    }], 1500000n);
+    await loadMarket(); await refreshAccount(); renderProfile();
+  }) } }, "Post service");
+
+  const mine = S.services.filter(s => sameAddr(s.owner, S.account)).reverse();
+  return h("div", { style: "margin-top:22px" },
+    h("h2", null, "Your services"),
+    h("div", { class: "card", style: "margin-bottom:14px" },
+      h("div", { class: "two" }, field("Title", f.title), field("Category", f.cat)),
+      field("Description", f.desc),
+      h("div", { class: "two" }, field("Price (" + CFG.tokenSymbol + ")", f.price), field("Delivery time (days)", f.days)),
+      post),
+    mine.length ? h("div", { class: "grid" }, mine.map(s => h("article", { class: "card service" },
+      h("div", { class: "row between" }, h("span", { class: "pill" }, s.category), h("span", { class: "price" }, fmtAmt(s.price) + " " + CFG.tokenSymbol)),
+      h("h3", null, s.title),
+      h("div", { class: "row between" },
+        h("span", { class: "chip " + (s.active ? "good" : "") }, s.active ? "Visible" : "Hidden"),
+        h("button", { class: "btn sm", on: { click: ev => run(ev.currentTarget, async () => {
+          await send(s.active ? "Hide service" : "Show service", S.M, "setServiceActive", [s.id, !s.active], 150000n);
+          await loadMarket(); renderProfile();
+        }) } }, s.active ? "Hide" : "Show again")))))
+      : h("div", { class: "muted" }, "You have not posted a service yet."));
+}
+
+/* ---------- hire dialog ---------- */
+async function mintTokens(){
+  if(!(await needWallet())) return;
+  await send("Get " + CFG.tokenSymbol, S.T, "mint", [S.account, ethers.parseUnits("1000", CFG.tokenDecimals)], 150000n);
+  await refreshAccount();
+}
+async function openHire(s){
+  if(!(await needWallet())) return;
+  if(sameAddr(s.owner, S.account)){ toast("You can't hire yourself.", "err"); return; }
+  await refreshChainTime();
+  const p = S.profiles.get(s.owner);
+  const dlg = $("#hireDlg");
+  const refund = h("input", { value: S.account, spellcheck: false });
+  const guard = h("input", { value: CFG.guardian, spellcheck: false });
+  const deadline = Math.floor(chainNow()) + s.deliveryDays * 86400;
+  const go = h("button", { class: "btn primary", on: { click: ev => run(ev.currentTarget, async () => {
+    let refundTo, guardian;
+    try{ refundTo = ethers.getAddress(refund.value.trim()); guardian = ethers.getAddress(guard.value.trim()); }
+    catch(_){ throw new Error("The refund and guardian addresses must be valid 0x addresses."); }
+    if(sameAddr(guardian, S.account) || sameAddr(guardian, s.owner)) throw new Error("The guardian must be a different account from you and from the freelancer. Change it under Advanced.");
+    const bal = await limited(() => S.T.balanceOf(S.account));
+    if(bal < s.price) throw new Error("You need " + fmtAmt(s.price) + " " + CFG.tokenSymbol + " but have " + fmtAmt(bal) + ". Use “Get 1,000 " + CFG.tokenSymbol + "” in the setup steps.");
+    const allowance = await limited(() => S.T.allowance(S.account, CFG.surety));
+    if(allowance < s.price) await send("Approve " + CFG.tokenSymbol, S.T, "approve", [CFG.surety, s.price], 150000n);
+    await send("Lock funds in escrow", S.S, "createDeal", [s.owner, refundTo, guardian, s.token, s.price, BigInt(deadline)], 600000n);
+    dlg.close();
+    toast("Funds are locked. The freelancer can now start.", "ok");
+    await refreshAccount();
+    showTab("deals");
+  }) } }, "Lock " + fmtAmt(s.price) + " " + CFG.tokenSymbol + " and hire");
+  dlg.replaceChildren(h("div", { class: "dlg" },
+    h("h2", null, "Hire for “" + s.title + "”"),
+    h("p", { class: "muted" }, (p && p.name ? p.name : short(s.owner)) + " · " + s.deliveryDays + " day" + (s.deliveryDays === 1 ? "" : "s") + " to deliver"),
+    h("div", { class: "card", style: "margin-bottom:14px" },
+      h("div", { class: "row between" }, h("span", null, "Amount to lock"), h("b", null, fmtAmt(s.price) + " " + CFG.tokenSymbol)),
+      h("div", { class: "row between small muted" }, h("span", null, "Delivery deadline"), h("span", null, fmtDate(deadline)))),
+    h("p", { class: "small muted" }, "Your funds go into the Surety escrow, not to the freelancer. The terms are fixed once you confirm. You approve the payment after delivery; if nothing is delivered by the deadline, the funds return to your refund address."),
+    h("details", null, h("summary", null, "Advanced: refund address and guardian"),
+      field("Refund address", refund, "Where funds go if the deal is cancelled or expires. A separate safe address means a stolen everyday key can't redirect refunds."),
+      field("Guardian", guard, "Only this account can cancel before delivery. Must differ from you and the freelancer.")),
+    h("div", { class: "row between", style: "margin-top:14px" },
+      h("button", { class: "btn", on: { click: () => dlg.close() } }, "Cancel"), go)));
+  dlg.showModal();
+}
+
+/* ---------- deals tab ---------- */
+const STATE_TEXT = { 1: ["Funds locked", "info"], 2: ["Delivered, awaiting approval", "warn"], 3: ["Paid to freelancer", "good"], 4: ["Refunded", ""], 5: ["Cancelled", ""] };
+function dealCard(d){
+  const me = S.account, now = chainNow();
+  const roles = [];
+  if(sameAddr(d.client, me)) roles.push("Client");
+  if(sameAddr(d.freelancer, me)) roles.push("Freelancer");
+  if(sameAddr(d.guardian, me)) roles.push("Guardian");
+  const nm = a => { const p = S.profiles.get(a); return (p && p.name ? p.name + " " : "") + "(" + short(a) + ")"; };
+  const [stText, stKind] = STATE_TEXT[d.state] || ["Unknown", ""];
+  const acts = [];
+  const act = (label, cls, fn, args, gas, okMsg) => acts.push(h("button", { class: "btn sm " + cls, on: { click: ev => run(ev.currentTarget, async () => {
+    await send(label, S.S, fn, args, gas); if(okMsg) toast(okMsg, "ok"); await refreshAccount(); await loadDeals();
+  }) } }, label));
+  if(d.state === 1){
+    if(sameAddr(d.freelancer, me)) act("Mark as delivered", "primary", "markDelivered", [d.id], 200000n);
+    if(sameAddr(d.guardian, me)) act("Cancel deal (guardian)", "danger", "cancel", [d.id], 250000n);
+    if(now > d.deliverBy) act("Refund (deadline passed)", "warn", "refundAfterExpiry", [d.id], 250000n);
+  }
+  if(d.state === 2){
+    if(sameAddr(d.client, me)) act("Approve and release payment", "primary", "approve", [d.id], 250000n, "Payment released to the freelancer.");
+    if(sameAddr(d.freelancer, me) && now > d.reviewUntil) act("Claim payment (review window over)", "primary", "claimAfterReview", [d.id], 250000n);
+  }
+  const hint = [];
+  if(d.state === 1) hint.push("Deadline " + fmtDate(d.deliverBy) + " · " + (now > d.deliverBy ? "passed" : fmtLeft(d.deliverBy - now) + " left"));
+  if(d.state === 2) hint.push("Review window ends " + fmtDate(d.reviewUntil) + " · " + (now > d.reviewUntil ? "over" : fmtLeft(d.reviewUntil - now) + " left"));
+  const cell = (l, v) => h("div", null, h("span", null, l), v);
+  return h("article", { class: "card deal" },
+    h("div", { class: "row between" },
+      h("div", { class: "row" }, h("b", null, "Deal #" + d.id), roles.map(r => h("span", { class: "pill" }, r))),
+      h("span", { class: "chip " + stKind }, stText)),
+    h("div", { class: "price" }, fmtAmt(d.amount) + " " + CFG.tokenSymbol),
+    h("div", { class: "meta" }, cell("Client", nm(d.client)), cell("Freelancer", nm(d.freelancer)), cell("Guardian", short(d.guardian)), cell("Refund address", short(d.refundTo))),
+    hint.length ? h("div", { class: "muted small" }, hint.join(" · ")) : null,
+    acts.length ? h("div", { class: "actions" }, acts) : null);
+}
+function renderDeals(){
+  const box = $("#tab-deals");
+  if(!S.account){
+    box.replaceChildren(h("div", { class: "card empty" }, h("p", null, "Connect your wallet to see your deals."),
+      h("button", { class: "btn primary", on: { click: () => connect(false) } }, "Connect wallet"))); return;
+  }
+  if(!MARKET_OK){ box.replaceChildren(h("div", { class: "notice warn" }, "Marketplace contract is not configured yet.")); return; }
+  const head = h("div", { class: "row between" }, h("h2", null, "My deals"), h("button", { class: "btn sm", on: { click: loadDeals } }, "Refresh"));
+  if(S.dealsState === "loading" || S.dealsState === "idle"){ box.replaceChildren(head, h("div", { class: "skeleton" })); return; }
+  if(S.dealsState === "error"){ box.replaceChildren(head, h("div", { class: "notice err" }, "Could not load your deals. ", S.dealsErr)); return; }
+  if(!S.deals.length){
+    box.replaceChildren(head, h("div", { class: "card empty" }, "No deals yet. Hire someone from the marketplace, or wait for a client to hire you.",
+      h("div", { style: "margin-top:12px" }, h("button", { class: "btn primary", on: { click: () => showTab("market") } }, "Browse services")))); return;
+  }
+  box.replaceChildren(head, h("div", { class: "grid", style: "grid-template-columns:repeat(auto-fill,minmax(360px,1fr))" }, S.deals.map(dealCard)));
+}
+
+/* ---------- about tab ---------- */
+function renderContracts(){
+  const rows = [["Surety escrow", CFG.surety], ["Marketplace", MARKET_OK ? CFG.market : "not set"], ["Test token (" + CFG.tokenSymbol + ")", CFG.token], ["Platform guardian", CFG.guardian]];
+  $("#contracts").replaceChildren(...rows.map(r => h("div", { class: "row", style: "margin:4px 0" }, h("span", { class: "muted", style: "min-width:150px" }, r[0]), h("span", { class: "mono" }, r[1]),
+    /^0x/.test(r[1]) ? [copyBtn(r[1]), h("a", { href: CFG.explorerAddr + toQor(r[1]), target: "_blank", rel: "noopener" }, "explorer ↗")] : null)));
+}
+
+/* ===================== navigation ===================== */
+function showTab(name){
+  S.tab = name;
+  for(const t of ["market", "profile", "deals", "about"]) $("#tab-" + t).classList.toggle("hidden", t !== name);
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  if(location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+  if(name === "profile") renderProfile();
+  if(name === "deals"){ renderDeals(); if(S.account) loadDeals(); }
+  window.scrollTo({ top: 0 });
+}
+
+/* ===================== init ===================== */
+function init(){
+  const cat = $("#cat");
+  cat.replaceChildren(h("option", { value: "All" }, "All categories"), ...CATEGORIES.map(c => h("option", { value: c }, c)));
+  cat.addEventListener("change", () => { S.filter.cat = cat.value; renderMarket(); });
+  $("#q").addEventListener("input", e => { S.filter.q = e.target.value; renderMarket(); });
+  $("#reload").addEventListener("click", () => { loadMarket(); refreshAccount(); });
+  $("#connectBtn").addEventListener("click", () => { if(!S.account) connect(false); else { navigator.clipboard && navigator.clipboard.writeText(S.account).then(() => toast("Address copied.", "ok")).catch(() => {}); } });
+  document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if(["market", "profile", "deals", "about"].includes(t) && t !== S.tab) showTab(t); });
+
+  renderConnect(); renderChips(); renderOnboard(); renderContracts();
+  renderProfile(); renderDeals();
+  const t0 = location.hash.slice(1);
+  if(["market", "profile", "deals", "about"].includes(t0)) showTab(t0);
+
+  S.read = publicProvider(); bind();
+  loadMarket().then(() => connect(true));
+  setInterval(() => { if(S.account) refreshAccount(); }, 45000);
+}
+init();
+})();
+</script>
+</body>
+</html>
