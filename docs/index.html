@@ -1007,7 +1007,7 @@ function profileCard(v, addr){
 }
 function renderProfile(){
   const box = $("#tab-profile");
-  if (box && box.contains(document.activeElement) && document.getElementById("profForm")) return;
+  if (document.getElementById("profForm") && !window._forceProfRender) return;
   if(!S.account){
     box.replaceChildren(h("div", { class: "empty" }, h("h3", null, "Connect your wallet"), h("p", null, "Your profile is tied to your wallet address."), h("button", { class: "btn gold", on: { click: () => connect(false) } }, "Connect wallet"))); return;
   }
@@ -1032,7 +1032,7 @@ function renderProfile(){
     if(!f.fl.checked && !f.cl.checked) throw new Error("Pick at least one role.");
     if(link && !safeLink(link)) throw new Error("The link must start with https://");
     await send("Save profile", S.M, "setProfile", [{ name: f.name.value.trim(), bio: f.bio.value.trim(), skills: f.skills.value.trim(), country: f.country.value.trim(), link, isFreelancer: f.fl.checked, isClient: f.cl.checked }], 1200000n);
-    await loadLive(true); await refreshAccount(); renderProfile();
+    await loadLive(true); await refreshAccount(); window._forceProfRender = true; renderProfile(); window._forceProfRender = false;
   }) } }, has ? "Update profile" : "Create profile");
   const left = [
     h("h2", null, has ? "Your profile" : "Create your profile"),
@@ -1062,7 +1062,7 @@ function servicesPanel(){
     const days = parseInt(f.days.value, 10);
     if(!(days >= 1 && days <= 365)) throw new Error("Delivery time must be 1 to 365 days.");
     await send("Post service", S.M, "createService", [{ title, description: f.desc.value.trim(), category: f.cat.value, token: CFG.token, price, deliveryDays: days }], 1500000n);
-    await loadLive(true); await refreshAccount(); renderProfile();
+    await loadLive(true); await refreshAccount(); window._forceProfRender = true; renderProfile(); window._forceProfRender = false;
   }) } }, "Post service");
   const mine = S.services.filter(s => sameAddr(s.owner, S.account)).sort((a, b) => b.id - a.id);
   return h("div", { style: "margin-top:30px", id: "svcForm" },
