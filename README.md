@@ -1,3 +1,5 @@
+[![Built on QoreChain](https://build.qorechain.io/badge/surety.svg)](https://build.qorechain.io/p/surety)
+
 # Surety
 
 **Escrow for cross-border freelance work, built to survive a stolen key.**
