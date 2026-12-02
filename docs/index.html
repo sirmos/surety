@@ -3,196 +3,416 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Surety: escrow marketplace for cross-border freelancers</title>
-<meta name="description" content="Hire and get paid across borders. Funds are locked in a QoreChain escrow that a stolen key cannot cancel, redirect or drain.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d17'/%3E%3Cpath d='M32 10l18 7v13c0 12-8 20-18 24C22 50 14 42 14 30V17z' fill='none' stroke='%235eead4' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M24 32l6 6 11-12' fill='none' stroke='%235eead4' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Surety: hire across borders, with the money held in escrow</title>
+<meta name="description" content="A freelance marketplace where the payment waits in a QoreChain escrow. A stolen key can't cancel the deal, redirect the money or drain it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e2a93b'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%2314174a' stroke-width='3' stroke-dasharray='3 3'/%3E%3Cpath d='M21 33l8 8 15-17' fill='none' stroke='%2314174a' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme: dark;
-  --bg:#0b0d17; --panel:#121626; --panel2:#171c31; --line:#272d49;
-  --text:#e9ecf8; --muted:#98a1c2; --accent:#5eead4; --accent2:#8b5cf6;
-  --good:#34d399; --warn:#fbbf24; --bad:#f87171; --info:#60a5fa;
-  --r:14px;
+  --bg:#12154a;           /* adire indigo */
+  --bg-deep:#0b0d33;      /* indigo ink */
+  --panel:#1b1f63;        /* raised indigo */
+  --line:rgba(255,255,255,.13);
+  --text:#f1efe6;
+  --muted:#a9acd6;
+  --gold:#e2a93b;         /* the seal */
+  --gold-soft:#f4d98f;
+  --paper:#eeead9;        /* bond paper */
+  --paper-ink:#171a3a;
+  --paper-muted:#5d6080;
+  --ok:#55d3a6; --bad:#ff7b72; --info:#93b5ff;
+  --display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --body:"Hanken Grotesk","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  --adire:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.075' stroke-width='1.5'%3E%3Ccircle cx='36' cy='36' r='6'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3Ccircle cx='36' cy='36' r='22'/%3E%3Cpath d='M0 0l9 9M72 0l-9 9M0 72l9-9M72 72l-9-9'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='.07'%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='72' cy='0' r='3'/%3E%3Ccircle cx='0' cy='72' r='3'/%3E%3Ccircle cx='72' cy='72' r='3'/%3E%3C/g%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(1200px 500px at 70% -10%,#1a1f3d 0%,transparent 60%),var(--bg);color:var(--text);
-  font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
-a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
-h1,h2,h3{line-height:1.2;margin:0 0 .5em}
-h1{font-size:clamp(28px,4.5vw,44px);letter-spacing:-.02em}
-h2{font-size:22px} h3{font-size:17px}
-p{margin:0 0 .8em}
-.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--body);min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:var(--gold-soft);text-decoration-thickness:1px;text-underline-offset:3px}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0 0 .5em;letter-spacing:-.02em;font-weight:700}
+h1{font-size:clamp(36px,5.4vw,62px);font-weight:800;letter-spacing:-.035em}
+h2{font-size:clamp(24px,3vw,32px)} h3{font-size:19px}
+p{margin:0 0 .85em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 .hidden{display:none!important}
-.muted{color:var(--muted)} .small{font-size:13px}
+.muted{color:var(--muted)} .small{font-size:13.5px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
-.grow{flex:1}
+.grow{flex:1;min-width:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* header */
-.top{position:sticky;top:0;z-index:20;background:rgba(11,13,23,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:16px;min-height:62px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--text)}
-.brand:hover{text-decoration:none}
-.logo{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071018;font-weight:800}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav button{background:none;border:0;color:var(--muted);font:inherit;padding:8px 12px;border-radius:10px;cursor:pointer}
-nav button:hover{color:var(--text);background:var(--panel)}
-nav button.on{color:var(--text);background:var(--panel2)}
+/* ---------- ticker ---------- */
+.ticker{background:var(--bg-deep);border-bottom:1px solid var(--line);overflow:hidden;height:36px;display:flex;align-items:center;position:relative}
+.ticker .track{display:flex;gap:44px;white-space:nowrap;padding-right:44px;width:max-content;animation:marquee var(--dur,60s) linear infinite}
+.ticker:hover .track{animation-play-state:paused}
+.ticker .it{font-size:13.5px;color:var(--muted);display:inline-flex;align-items:center;gap:8px}
+.ticker .it b{color:var(--text);font-weight:600}
+.ticker .dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.ticker .dot.ok{background:var(--ok)} .ticker .dot.info{background:var(--info)} .ticker .dot.bad{background:var(--bad)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:0;z-index:30;background:rgba(18,21,74,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:18px;min-height:66px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:11px;font:800 22px/1 var(--display);letter-spacing:-.03em;color:var(--text);text-decoration:none}
+.brand svg{width:34px;height:34px;flex:none}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--muted);font:600 15px var(--body);padding:9px 13px;border-radius:9px;cursor:pointer}
+nav button:hover{color:var(--text)}
+nav button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--gold);border-radius:0}
 .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.banner{background:#1b1730;border-bottom:1px solid var(--line);color:#c9bdf7;text-align:center;font-size:13px;padding:6px 12px}
 
-/* controls */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);
-  font:inherit;font-weight:600;padding:9px 15px;border-radius:11px;cursor:pointer;text-decoration:none}
-.btn:hover{border-color:#3a4270;text-decoration:none}
+/* ---------- controls ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:transparent;color:var(--text);
+  font:600 15px var(--body);padding:10px 17px;border-radius:10px;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,transform .15s}
+.btn:hover{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.05)}
+.btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
-.btn.primary{background:linear-gradient(135deg,var(--accent),#7dd3fc);color:#06141b;border-color:transparent}
-.btn.primary:hover{filter:brightness(1.07)}
-.btn.warn{border-color:#6b5316;color:var(--warn)} .btn.danger{border-color:#6b2b2b;color:var(--bad)}
-.btn.sm{padding:6px 11px;font-size:13px;border-radius:9px}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--muted);white-space:nowrap}
-.chip.good{color:var(--good);border-color:#1f5a46} .chip.warn{color:var(--warn);border-color:#6b5316}
-.chip.bad{color:var(--bad);border-color:#6b2b2b} .chip.info{color:var(--info);border-color:#274a78}
-.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
-
-/* layout pieces */
-main{padding:26px 0 60px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
-.notice{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--panel);margin-bottom:16px}
-.notice.warn{border-color:#6b5316;background:#241d0b;color:#f6dd9b}
-.notice.err{border-color:#6b2b2b;background:#2a1212;color:#f7b4b4}
-.hero{padding:22px 0 10px}
-.hero p.lead{font-size:18px;color:#c4cae6;max-width:720px}
-.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0 8px}
-.steps3 .card{padding:14px}
-.steps3 b{color:var(--accent)}
-.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
-.stat b{font-size:19px;display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.service{display:flex;flex-direction:column;gap:10px}
-.service h3{margin:0}
-.price{font-weight:700;color:var(--accent);font-size:17px}
-.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
-.who{display:flex;gap:10px;align-items:center}
-.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#334,#445);font-weight:700;flex:none}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
-input,select,textarea{width:100%;background:#0e1222;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
-input:focus,select:focus,textarea:focus{outline:2px solid #2d6f66;border-color:transparent}
-textarea{min-height:90px;resize:vertical}
-label{display:block;font-weight:600;font-size:13.5px;margin-bottom:5px}
-.field{margin-bottom:14px}
-.field .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
-.checks{display:flex;gap:18px;flex-wrap:wrap}
-.checks label{display:flex;gap:8px;align-items:center;font-weight:500;margin:0}
-.checks input{width:auto}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1b1500}
+.btn.gold:hover{background:#efb94d;border-color:#efb94d}
+.btn.ink{background:var(--paper-ink);border-color:var(--paper-ink);color:var(--paper)}
+.btn.ink:hover{background:#26295a}
+.btn.danger{border-color:rgba(255,123,114,.5);color:var(--bad)}
+.btn.warn{border-color:rgba(226,169,59,.55);color:var(--gold-soft)}
+.btn.sm{padding:7px 12px;font-size:13.5px;border-radius:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--muted);white-space:nowrap}
+.chip.good{color:var(--ok);border-color:rgba(85,211,166,.4)} .chip.warn{color:var(--gold-soft);border-color:rgba(226,169,59,.5)}
+.chip.bad{color:var(--bad);border-color:rgba(255,123,114,.45)} .chip.info{color:var(--info);border-color:rgba(147,181,255,.4)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(85,211,166,.6);animation:pulse 2s infinite;flex:none}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(85,211,166,0)}100%{box-shadow:0 0 0 0 rgba(85,211,166,0)}}
+input,select,textarea{width:100%;background:rgba(7,9,38,.55);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border-color:transparent}
+::placeholder{color:#7f83b8}
+textarea{min-height:96px;resize:vertical}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.field{margin-bottom:15px} .field .hint{font-size:13px;color:var(--muted);margin-top:5px}
+.checks{display:flex;gap:20px;flex-wrap:wrap}
+.checks label{display:flex;gap:9px;align-items:center;font-weight:500;margin:0}
+.checks input{width:auto;accent-color:var(--gold)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:640px){.two{grid-template-columns:1fr}.right{margin-left:0}}
-.skeleton{height:190px;border-radius:var(--r);background:linear-gradient(90deg,var(--panel) 25%,var(--panel2) 50%,var(--panel) 75%);background-size:200% 100%;animation:sk 1.3s infinite}
+.notice{border-radius:12px;padding:13px 15px;border:1px solid var(--line);margin:0 0 16px;background:rgba(255,255,255,.04)}
+.notice.warn{border-color:rgba(226,169,59,.5);color:var(--gold-soft)} .notice.err{border-color:rgba(255,123,114,.5);color:#ffc1bb}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;background:var(--adire);-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);mask-image:linear-gradient(180deg,#000 0%,transparent 92%);pointer-events:none}
+.hero .in{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:54px 20px 46px}
+.hero p.lead{font-size:19px;color:#d3d4ee;max-width:34em}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 22px}
+.trust{list-style:none;margin:0;padding:0;display:grid;gap:8px;color:var(--muted);font-size:15px}
+.trust li{display:flex;gap:10px;align-items:flex-start}
+.trust svg{flex:none;width:18px;height:18px;margin-top:3px;color:var(--gold)}
+.vault{background:rgba(7,9,38,.55);border:1px solid var(--line);border-radius:22px;padding:14px 14px 18px}
+.vault svg{display:block;width:100%;height:auto}
+.vault figcaption{padding:2px 8px 0;color:var(--muted);font-size:14.5px}
+.vault .c1{animation:c1 9s infinite ease-in-out}
+.vault .c2{animation:c2 9s infinite ease-in-out}
+.vault .key{animation:key 9s infinite ease-in-out}
+.vault .no{animation:no 9s infinite}
+.vault .glow{animation:glow 9s infinite}
+@keyframes c1{0%,4%{transform:translate(0,0);opacity:0}8%{opacity:1}32%{transform:translate(138px,0);opacity:1}36%,100%{transform:translate(138px,0);opacity:0}}
+@keyframes c2{0%,62%{transform:translate(0,0);opacity:0}66%{opacity:1}90%{transform:translate(142px,0);opacity:1}94%,100%{transform:translate(142px,0);opacity:0}}
+@keyframes key{0%,38%{transform:translate(0,-60px) rotate(-20deg);opacity:0}42%{opacity:1}50%{transform:translate(0,0) rotate(-20deg);opacity:1}52%{transform:translate(4px,0) rotate(-14deg)}54%{transform:translate(-4px,0) rotate(-26deg)}58%{transform:translate(0,-26px) rotate(-30deg);opacity:1}64%,100%{transform:translate(0,-70px) rotate(-30deg);opacity:0}}
+@keyframes no{0%,49%{opacity:0;transform:scale(.6)}52%,60%{opacity:1;transform:scale(1)}64%,100%{opacity:0;transform:scale(1)}}
+@keyframes glow{0%,34%{opacity:0}40%{opacity:.9}50%,100%{opacity:0}}
+
+/* ---------- ledger ---------- */
+.ledger{display:grid;grid-template-columns:repeat(5,1fr) auto;border-bottom:1px solid var(--line);background:var(--bg-deep)}
+.ledger .cell{padding:16px 20px;border-right:1px solid var(--line);min-width:0}
+.ledger .cell .k{color:var(--muted);font-size:13.5px}
+.ledger .cell .v{font:700 clamp(22px,2.6vw,32px)/1.1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ledger .cell .v small{font:500 14px var(--body);color:var(--muted);margin-left:6px;letter-spacing:0}
+.ledger .liveCell{padding:16px 20px;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:13.5px;color:var(--muted);min-width:170px}
+.bump{animation:bump .9s ease-out}
+@keyframes bump{0%{color:var(--gold-soft);transform:translateY(-2px)}100%{color:inherit;transform:none}}
+
+/* ---------- market ---------- */
+main.wrap{padding-top:34px;padding-bottom:64px}
+.market{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:34px;align-items:start}
+.sectionHead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sectionHead h2{margin:0}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.cats button{background:transparent;border:1px solid var(--line);color:var(--muted);font:600 14px var(--body);padding:7px 13px;border-radius:999px;cursor:pointer}
+.cats button:hover{color:var(--text);border-color:rgba(255,255,255,.35)}
+.cats button.on{background:var(--text);color:var(--bg-deep);border-color:var(--text)}
+.cats button i{font-style:normal;opacity:.65;margin-left:6px}
+.tools{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.tools .grow{min-width:200px}
+.listings{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+
+/* paper bond certificate (the perforation sits exactly --y above the bottom edge) */
+.cert{--n:10px;--y:128px;position:relative;background:var(--paper);color:var(--paper-ink);padding:20px 20px 0;display:flex;flex-direction:column;min-height:310px;
+  -webkit-mask:radial-gradient(circle var(--n) at 0 calc(100% - var(--y)),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% calc(100% - var(--y)),#0000 97%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle var(--n) at 0 calc(100% - var(--y)),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% calc(100% - var(--y)),#0000 97%,#000) right/51% 100% no-repeat;
+  border-radius:6px}
+.cert .serial{font:500 12.5px var(--mono);color:var(--paper-muted);letter-spacing:.02em}
+.cert .stamp{font:700 12.5px var(--body);border:1.5px solid currentColor;border-radius:5px;padding:2px 8px}
+.cert h3{font-size:22px;margin:12px 56px 6px 0;color:var(--paper-ink)}
+.cert p.desc{color:var(--paper-muted);font-size:15px;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cert .seal{position:absolute;top:46px;right:16px;width:46px;height:46px;transform:rotate(9deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.cert .seal svg{width:100%;height:100%}
+.cert .foot{margin:auto -20px 0;height:var(--y);border-top:2px dashed rgba(23,26,58,.28);padding:14px 20px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.cert .foot .ftop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.cert .who{display:flex;gap:10px;align-items:center;min-width:0}
+.cert .who strong{display:block;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cert .who span{color:var(--paper-muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.cert .who a{color:var(--paper-ink)}
+.cert .amt{text-align:right;flex:none}
+.cert .amt b{font:800 28px/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cert .amt small{display:block;color:var(--paper-muted);font-size:13px}
+.cert .go{display:flex;justify-content:flex-end;align-items:center}
+.cert.flash{animation:flash 2.4s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
+.cert .mine{font-size:13px;color:var(--paper-muted)}
+.cert .new{background:var(--gold);color:#1b1500;font:700 12px var(--body);padding:2px 8px;border-radius:5px;margin-left:6px}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 16px var(--display);flex:none;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.skeleton{height:310px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.05) 75%);background-size:200% 100%;animation:sk 1.4s infinite}
 @keyframes sk{to{background-position:-200% 0}}
-.empty{text-align:center;padding:36px 18px;color:var(--muted)}
-ol.todo{margin:0;padding:0;list-style:none;display:grid;gap:10px}
-ol.todo li{display:flex;gap:12px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
-.tick{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:#1c2240;color:var(--muted)}
-.tick.done{background:#12382d;color:var(--good)}
-code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px}
-.copy{cursor:pointer;color:var(--accent);background:none;border:0;font:inherit;padding:0 4px}
-details>summary{cursor:pointer;color:var(--muted);margin:6px 0}
-.deal{display:grid;gap:10px}
-.deal .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 16px;font-size:13.5px}
-.deal .meta span{display:block;color:var(--muted);font-size:12px}
+.empty{border:1px dashed rgba(255,255,255,.28);border-radius:14px;padding:38px 22px;text-align:center;color:var(--muted);grid-column:1/-1}
+.empty h3{color:var(--text);margin-bottom:6px}
+
+/* live board */
+.side{position:sticky;top:84px;display:grid;gap:26px}
+.board h3{display:flex;align-items:center;gap:9px;font-size:18px;margin-bottom:10px}
+.board ul{list-style:none;margin:0;padding:0}
+.board li{padding:11px 0;border-top:1px solid var(--line);font-size:14.5px}
+.board li.flash{animation:flashrow 2.4s ease-out}
+@keyframes flashrow{0%{background:rgba(226,169,59,.28)}100%{background:transparent}}
+.board .t{color:var(--muted);font-size:12.5px}
+.track3{display:flex;align-items:center;margin-top:8px}
+.track3 .s{width:11px;height:11px;border-radius:50%;border:2px solid var(--line);background:transparent;flex:none}
+.track3 .s.on{background:var(--gold);border-color:var(--gold)}
+.track3 .s.now{box-shadow:0 0 0 4px rgba(226,169,59,.25)}
+.track3 .l{height:2px;background:var(--line);flex:1}
+.track3 .l.on{background:var(--gold)}
+.track3.end .s.on{background:var(--ok);border-color:var(--ok)} .track3.end .l.on{background:var(--ok)}
+.labels3{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+.setup{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(7,9,38,.4)}
+.setup summary{cursor:pointer;font:700 17px var(--display);list-style:none;display:flex;justify-content:space-between;gap:8px}
+.setup summary::-webkit-details-marker{display:none}
+.setup ol{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.setup li{display:flex;gap:11px;font-size:14.5px}
+.tick{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:1.5px solid var(--line);color:var(--muted)}
+.tick.done{background:var(--ok);border-color:var(--ok);color:#06231a}
+code,.mono{font-family:var(--mono);font-size:12.5px;word-break:break-all}
+.copy{cursor:pointer;color:var(--gold-soft);background:none;border:0;font:inherit;padding:0 4px;text-decoration:underline}
+
+/* deals */
+.deals{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
+.deal{border:1px solid var(--line);border-radius:14px;padding:18px;background:rgba(7,9,38,.4);display:grid;gap:12px}
+.deal.flash{animation:flashrow 2.4s ease-out}
+.deal .amt{font:800 30px/1 var(--display);letter-spacing:-.03em}
+.deal .amt small{font:500 15px var(--body);color:var(--muted);margin-left:6px;letter-spacing:0}
+.deal .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;font-size:14px}
+.deal .meta span{display:block;color:var(--muted);font-size:12.5px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:0;max-width:560px;width:calc(100% - 28px)}
-dialog::backdrop{background:rgba(3,4,10,.7)}
-.dlg{padding:20px}
-#toasts{position:fixed;right:14px;bottom:14px;display:grid;gap:8px;z-index:50;max-width:min(420px,calc(100% - 28px))}
-.toast{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--info);border-radius:10px;padding:10px 13px;box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:14px}
-.toast.ok{border-left-color:var(--good)} .toast.err{border-left-color:var(--bad)}
-footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
-.sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.pill{display:inline-block;background:#1c2240;border-radius:7px;padding:1px 8px;font-size:12px;color:#c9d0f0}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:12.5px;color:var(--muted)}
+
+/* profile */
+.profileGrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:30px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:14px;padding:20px;background:rgba(7,9,38,.4)}
+.preview{position:sticky;top:84px}
+.pcard{background:var(--paper);color:var(--paper-ink);border-radius:6px;padding:20px}
+.pcard .who{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.pcard .avatar{width:52px;height:52px;font-size:22px}
+.pcard h3{margin:0;font-size:21px}
+.pcard p{color:var(--paper-muted);font-size:15px}
+.pcard .pill{border-color:rgba(23,26,58,.3);color:var(--paper-muted)}
+
+/* about */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:8px 0 38px}
+.step{padding:6px 26px 0 0;position:relative}
+.step .n{width:36px;height:36px;border-radius:50%;background:var(--gold);color:#1b1500;font:800 18px var(--display);display:grid;place-items:center;margin-bottom:12px;position:relative;z-index:1}
+.step::before{content:"";position:absolute;top:24px;left:36px;right:0;height:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.attempts{width:100%;border-collapse:collapse;font-size:15.5px}
+.attempts td{padding:13px 12px;border-top:1px solid var(--line);vertical-align:top}
+.attempts td:first-child{width:46%}
+.res{display:inline-flex;gap:8px;align-items:flex-start}
+.res b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#1b0e0c;background:var(--bad)}
+.res.yes b{background:var(--ok);color:#06231a}
+.limits{border-left:3px solid var(--gold);padding:4px 0 4px 16px;color:var(--muted);margin:26px 0}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+
+/* dialog + toasts */
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:0;max-width:560px;width:calc(100% - 28px)}
+dialog::backdrop{background:rgba(3,4,20,.78)}
+.dlg{padding:24px}
+.slip{background:var(--paper);color:var(--paper-ink);border-radius:6px;padding:14px 16px;margin:12px 0 16px}
+.slip .row{margin:2px 0}
+details>summary{cursor:pointer;color:var(--muted);margin:8px 0}
+#toasts{position:fixed;right:14px;bottom:14px;display:grid;gap:8px;z-index:60;max-width:min(430px,calc(100% - 28px))}
+.toast{background:var(--paper);color:var(--paper-ink);border-left:5px solid var(--info);border-radius:8px;padding:11px 14px;box-shadow:0 10px 34px rgba(0,0,0,.45);font-size:14.5px}
+.toast a{color:var(--paper-ink);font-weight:700}
+.toast.ok{border-left-color:#1f9e74} .toast.err{border-left-color:#d6453b}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:14px;position:relative}
+footer::before{content:"";position:absolute;inset:0;background:var(--adire);opacity:.8;-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent);pointer-events:none}
+footer .wrap{position:relative}
+
+@media(max-width:1020px){
+  .hero .in{grid-template-columns:1fr;padding-top:36px}
+  .market,.profileGrid{grid-template-columns:1fr}
+  .side,.preview{position:static}
+  .ledger{grid-template-columns:repeat(2,1fr)}
+  .ledger .cell{border-bottom:1px solid var(--line)}
+  .ledger .liveCell{grid-column:1/-1}
+  .steps,.two2{grid-template-columns:1fr}
+  .step::before{display:none}
+}
+@media(max-width:640px){.two{grid-template-columns:1fr}.right{margin-left:0}.attempts td:first-child{width:auto}.deals{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .ticker .track{overflow-x:auto;width:auto}
+  .vault .c1,.vault .c2,.vault .key{opacity:0}
+  .vault .no{opacity:1}
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="seal" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#e2a93b"/><circle cx="32" cy="32" r="24" fill="none" stroke="#14174a" stroke-width="2.5" stroke-dasharray="3 3"/><path d="M21 33l8 8 15-17" fill="none" stroke="#14174a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="ticker" id="ticker" aria-label="Live activity"><div class="track" id="tickerTrack"></div></div>
+
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="#market"><span class="logo">S</span>Surety</a>
-    <nav id="nav">
+    <a class="brand" href="#market"><svg aria-hidden="true"><use href="#seal"/></svg>Surety</a>
+    <nav id="nav" aria-label="Main">
       <button data-tab="market" class="on">Marketplace</button>
       <button data-tab="profile">My profile</button>
       <button data-tab="deals">My deals</button>
       <button data-tab="about">How it works</button>
     </nav>
     <div class="right">
+      <span id="blockChip" class="chip"><span class="pulse"></span><span id="blockText">Connecting…</span></span>
       <span id="winChip" class="chip hidden"></span>
       <span id="balChip" class="chip hidden"></span>
-      <button id="connectBtn" class="btn primary">Connect wallet</button>
+      <button id="connectBtn" class="btn gold">Connect wallet</button>
     </div>
   </div>
 </header>
-<div class="banner">QoreChain testnet demo · test tokens have no value · everything you enter here is public on chain</div>
 
-<main class="wrap">
-  <div id="fatal" class="notice err hidden">
-    Could not load the ethers library. Check your connection, or put <code>ethers.umd.min.js</code> next to this page.
-  </div>
+<div class="wrap" style="padding-top:16px">
+  <div id="fatal" class="notice err hidden">Could not load the ethers library. Check your connection, or put <code>ethers.umd.min.js</code> next to this page.</div>
   <div id="cfgWarn" class="notice warn hidden"></div>
+</div>
 
-  <section id="tab-market">
-    <div class="hero">
-      <h1>Hire and get paid across borders, without trusting a stranger.</h1>
-      <p class="lead">Funds are locked in a QoreChain escrow before work starts. Terms can't be rewritten, and a stolen key can't cancel the deal, redirect the money or drain it.</p>
-      <div class="steps3">
-        <div class="card"><b>1 · Lock</b><br><span class="muted">The client locks the payment in escrow. The freelancer sees it is there.</span></div>
-        <div class="card"><b>2 · Deliver</b><br><span class="muted">The freelancer does the work and marks it delivered.</span></div>
-        <div class="card"><b>3 · Release</b><br><span class="muted">The client approves and the funds go to the freelancer. If the client goes silent, the freelancer can claim after a review window.</span></div>
+<section id="tab-market">
+  <div class="hero">
+    <div class="wrap in">
+      <div>
+        <h1>Hire anyone, anywhere. The money waits in escrow.</h1>
+        <p class="lead">Clients lock the payment before work starts. Freelancers deliver knowing it is there. Even if someone steals a key, the terms of the deal can't be rewritten.</p>
+        <div class="cta">
+          <a class="btn gold" href="#listings" id="ctaBrowse">Browse open listings</a>
+          <button class="btn" id="ctaPost">Post your service</button>
+        </div>
+        <ul class="trust">
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>Payment is locked before any work starts</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>No platform fee: the escrow contract takes nothing</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>Only a separate guardian account can cancel a deal</li>
+        </ul>
       </div>
+      <figure class="vault" style="margin:0" id="vault">
+        <svg viewBox="0 0 560 300" role="img" aria-label="Animated diagram: a payment goes from the client into the vault, a stolen key is refused at the vault door, and the payment is released to the freelancer.">
+          <defs><radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e2a93b" stop-opacity=".55"/><stop offset="1" stop-color="#e2a93b" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="82" cy="150" r="36" fill="#262b7a" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+          <circle cx="82" cy="140" r="9" fill="#a9acd6"/><path d="M62 170c3-14 37-14 40 0" fill="#a9acd6"/>
+          <text x="82" y="214" text-anchor="middle" fill="#a9acd6" font-size="15" font-family="Hanken Grotesk,system-ui,sans-serif">Client</text>
+          <ellipse class="glow" cx="280" cy="150" rx="120" ry="100" fill="url(#gl)" opacity="0"/>
+          <rect x="205" y="75" width="150" height="150" rx="20" fill="#0b0d33" stroke="#e2a93b" stroke-width="3"/>
+          <circle cx="280" cy="150" r="42" fill="#171a5a" stroke="#e2a93b" stroke-width="2.5"/>
+          <circle cx="280" cy="150" r="30" fill="none" stroke="#e2a93b" stroke-opacity=".5" stroke-width="2" stroke-dasharray="4 5"/>
+          <rect x="268" y="148" width="24" height="19" rx="4" fill="#e2a93b"/><path d="M272 148v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#e2a93b" stroke-width="3.5"/>
+          <text x="280" y="248" text-anchor="middle" fill="#f4d98f" font-size="15" font-weight="600" font-family="Hanken Grotesk,system-ui,sans-serif">Surety escrow</text>
+          <circle cx="478" cy="150" r="36" fill="#262b7a" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+          <rect x="462" y="136" width="32" height="22" rx="3" fill="none" stroke="#a9acd6" stroke-width="3"/><path d="M455 164h46" stroke="#a9acd6" stroke-width="3" stroke-linecap="round"/>
+          <text x="478" y="214" text-anchor="middle" fill="#a9acd6" font-size="15" font-family="Hanken Grotesk,system-ui,sans-serif">Freelancer</text>
+          <g class="c1" opacity="0"><circle cx="124" cy="150" r="14" fill="#e2a93b"/><text x="124" y="155" text-anchor="middle" fill="#1b1500" font-weight="800" font-size="14" font-family="Bricolage Grotesque,system-ui,sans-serif">$</text></g>
+          <g class="c2" opacity="0"><circle cx="338" cy="150" r="14" fill="#e2a93b"/><text x="338" y="155" text-anchor="middle" fill="#1b1500" font-weight="800" font-size="14" font-family="Bricolage Grotesque,system-ui,sans-serif">$</text></g>
+          <g class="key" opacity="0"><g transform="translate(280 44)"><circle cx="0" cy="0" r="12" fill="none" stroke="#ff7b72" stroke-width="4"/><path d="M0 12v34M0 32h10M0 42h8" stroke="#ff7b72" stroke-width="4" stroke-linecap="round" fill="none"/></g></g>
+          <g class="no" opacity="0" style="transform-origin:374px 63px"><rect x="318" y="48" width="112" height="30" rx="15" fill="#ff7b72"/><text x="374" y="68" text-anchor="middle" fill="#2a0a07" font-size="14" font-weight="700" font-family="Hanken Grotesk,system-ui,sans-serif">Refused</text></g>
+        </svg>
+        <figcaption>A thief with the client's key tries to cancel. The vault refuses, and the payment still reaches the freelancer.</figcaption>
+      </figure>
     </div>
-    <div id="onboard"></div>
-    <div id="stats" class="stats"></div>
-    <div class="filters">
-      <div style="flex:2;min-width:200px"><input id="q" type="search" placeholder="Search services, skills or names" aria-label="Search"></div>
-      <div style="flex:1;min-width:160px"><select id="cat" aria-label="Category"></select></div>
-      <button id="reload" class="btn">Refresh</button>
-    </div>
-    <div id="grid" class="grid"></div>
-  </section>
+  </div>
 
+  <div class="ledger" id="ledger">
+    <div class="cell"><div class="k">Held in escrow now</div><div class="v"><span id="n-escrow">0</span><small>tUSD</small></div></div>
+    <div class="cell"><div class="k">Paid out to freelancers</div><div class="v"><span id="n-paid">0</span><small>tUSD</small></div></div>
+    <div class="cell"><div class="k">Open listings</div><div class="v"><span id="n-list">0</span></div></div>
+    <div class="cell"><div class="k">Members</div><div class="v"><span id="n-mem">0</span></div></div>
+    <div class="cell"><div class="k">Escrow deals</div><div class="v"><span id="n-deals">0</span></div></div>
+    <div class="liveCell"><span class="row" style="gap:8px"><span class="pulse"></span><b style="color:var(--text)">Live on testnet</b></span><span id="ago">Loading…</span></div>
+  </div>
+
+  <main class="wrap">
+    <div class="market">
+      <div id="listings">
+        <div class="sectionHead"><h2>Open listings</h2><span class="muted small" id="listCount"></span></div>
+        <div class="cats" id="cats" role="tablist" aria-label="Categories"></div>
+        <div class="tools">
+          <div class="grow"><label class="sr" for="q">Search</label><input id="q" type="search" placeholder="Search by service, skill or name"></div>
+          <button id="reload" class="btn">Refresh</button>
+        </div>
+        <div id="grid" class="listings"></div>
+      </div>
+      <aside class="side" aria-label="Live board">
+        <section class="board"><h3><span class="pulse"></span>Escrow board</h3><ul id="escrowBoard"></ul></section>
+        <section class="board"><h3>Activity</h3><ul id="activity"></ul></section>
+        <div id="onboard"></div>
+      </aside>
+    </div>
+  </main>
+</section>
+
+<main class="wrap hidden" id="otherMain" style="padding-top:34px">
   <section id="tab-profile" class="hidden"></section>
   <section id="tab-deals" class="hidden"></section>
-
   <section id="tab-about" class="hidden">
-    <h2>How Surety works</h2>
-    <div class="sec" style="margin-bottom:18px">
-      <div class="card"><h3>Client</h3><p class="muted">Picks a service and locks the payment. The freelancer, refund address, guardian, amount and deadline are fixed at that moment. The client can only approve a payment to the freelancer. There is no function that changes the recipient or withdraws the money.</p></div>
-      <div class="card"><h3>Freelancer</h3><p class="muted">Sees the funds locked, does the work, then marks it delivered. If the client stays silent after the review window, the freelancer can claim the payment.</p></div>
-      <div class="card"><h3>Guardian</h3><p class="muted">A separate account that can cancel a deal before delivery, sending the money back to the pre-set refund address. On this demo the guardian is a QoreX account protected by a post-quantum key.</p></div>
+    <h2>How a deal works</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Lock</h3><p class="muted">The client picks a service and locks the payment in the escrow. The freelancer, refund address, guardian, amount and deadline are fixed at that moment.</p></div>
+      <div class="step"><div class="n">2</div><h3>Deliver</h3><p class="muted">The freelancer sees the money is there, does the work, and marks it delivered. A review window starts.</p></div>
+      <div class="step"><div class="n">3</div><h3>Release</h3><p class="muted">The client approves and the money goes to the freelancer. If the client stays silent past the review window, the freelancer can claim it.</p></div>
     </div>
-    <h2>Why a stolen key is not enough</h2>
-    <div class="sec" style="margin-bottom:18px">
-      <div class="card"><h3>1. On the chain</h3><p class="muted">QoreChain's EVM lane only admits a transaction from an account that has a registered ML-DSA-87 post-quantum key and an open authorisation window. Only that post-quantum key can open a window, so a classical key alone gets refused.</p></div>
-      <div class="card"><h3>2. In the contract</h3><p class="muted">Even if a window is open and the client's key is stolen, the thief can only approve payment <em>to the freelancer</em>. They cannot cancel, refund early, change the recipient or withdraw.</p></div>
+
+    <div class="two2">
+      <div>
+        <h2>What a stolen key can and can't do</h2>
+        <p class="muted">Imagine a thief holds the client's key. This is what the contract does with each attempt.</p>
+        <div class="limits">An open EVM window does not cap token amounts, and the guardian is an ordinary address in this version, not yet checked with an on-chain post-quantum signature. Test tokens (tUSD) have no value. Profiles and listings are public, so never enter private details.</div>
+      </div>
+      <table class="attempts" aria-label="Stolen key attempts">
+        <tbody>
+          <tr><td>Cancel the deal</td><td><span class="res"><b>✕</b>Refused. Only the guardian can cancel, and only before delivery.</span></td></tr>
+          <tr><td>Send the money somewhere else</td><td><span class="res"><b>✕</b>Refused. No function exists for it. The recipient was fixed when the deal was created.</span></td></tr>
+          <tr><td>Take the refund early</td><td><span class="res"><b>✕</b>Refused. Refunds open after the deadline and only go to the refund address.</span></td></tr>
+          <tr><td>Approve payment to the freelancer</td><td><span class="res yes"><b>✓</b>Allowed. It is what the client could do anyway.</span></td></tr>
+        </tbody>
+      </table>
     </div>
-    <div class="card" style="margin-bottom:18px">
-      <h3>Honest limits</h3>
-      <p class="muted" style="margin:0">An open window does not cap token amounts. The guardian is an ordinary address in this version; it is not yet checked with an on-chain post-quantum signature. Test tokens (tUSD) are a demo token and have no value. Profiles and listings are public on chain, so never enter private information.</p>
+
+    <h2 style="margin-top:34px">Two layers of protection</h2>
+    <div class="two2">
+      <div><h3>On the chain</h3><p class="muted">QoreChain's EVM lane only accepts a transaction from an account that has a registered ML-DSA-87 post-quantum key and an open authorisation window. Only that key can open a window, so a classical key alone is refused.</p></div>
+      <div><h3>In the contract</h3><p class="muted">Even with a window open, the rules above still hold. A thief can only push the deal toward the outcome the client already agreed to.</p></div>
     </div>
-    <h2>Links</h2>
-    <p>
-      <a href="https://github.com/sirmos/surety" target="_blank" rel="noopener">Source code</a> ·
-      <a href="https://docs.qorechain.io/getting-started/deploy-in-5-minutes" target="_blank" rel="noopener">EVM window guide</a> ·
-      <a href="https://dashboard.qorechain.io/faucet" target="_blank" rel="noopener">Testnet faucet</a> ·
-      <a href="https://dashboard.qorechain.io/explorer" target="_blank" rel="noopener">Explorer</a>
-      <span class="muted small">(set the explorer's network to Testnet)</span>
-    </p>
-    <h2>Contracts (qorechain-diana)</h2>
-    <div class="card small" id="contracts"></div>
+
+    <h2 style="margin-top:34px">Links and contracts</h2>
+    <p><a href="https://github.com/sirmos/surety" target="_blank" rel="noopener">Source code</a> &nbsp; <a href="https://docs.qorechain.io/getting-started/deploy-in-5-minutes" target="_blank" rel="noopener">EVM window guide</a> &nbsp; <a href="https://dashboard.qorechain.io/faucet" target="_blank" rel="noopener">Testnet faucet</a> &nbsp; <a href="https://dashboard.qorechain.io/explorer" target="_blank" rel="noopener">Explorer</a> <span class="muted small">(set its network to Testnet)</span></p>
+    <div class="panel small" id="contracts"></div>
   </section>
 </main>
 
-<footer><div class="wrap">Surety · built for Build Before Q-Day · testnet only. No real money.</div></footer>
+<footer><div class="wrap">Surety, built for Build Before Q-Day. QoreChain testnet only. No real money moves here.</div></footer>
 
 <dialog id="hireDlg"></dialog>
 <div id="toasts" aria-live="polite"></div>
@@ -202,6 +422,8 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
 <script>
 (function(){
 "use strict";
+if(!window.ethers){ document.getElementById("fatal").classList.remove("hidden"); return; }
+const { ethers } = window;
 
 /* ===================== config ===================== */
 const CFG = {
@@ -220,12 +442,14 @@ const CFG = {
   explorerTx: "https://dashboard.qorechain.io/explorer/tx/",
   explorerAddr: "https://dashboard.qorechain.io/explorer/address/",
   qorexDocs: "https://docs.qorechain.io/qorex",
-  windowGuide: "https://docs.qorechain.io/getting-started/deploy-in-5-minutes"
+  windowGuide: "https://docs.qorechain.io/getting-started/deploy-in-5-minutes",
+  metamask: "https://metamask.io/download/"
 };
 const MARKET_OK = /^0x[0-9a-fA-F]{40}$/.test(CFG.market);
 const CATEGORIES = ["Development","Design","Writing","Translation","Marketing","Consulting","Other"];
 const LIMITS = { name:60, bio:600, skills:200, country:40, link:120, title:100, desc:800 };
-const STATE = ["None","Funded","Delivered","Released","Refunded","Cancelled"];
+const POLL_MS = 15000;
+const REDUCED = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 const PROFILE_T = "tuple(string name,string bio,string skills,string country,string link,bool isFreelancer,bool isClient,uint64 updatedAt)";
 const SERVICE_T = "tuple(uint256 id,address owner,string title,string description,string category,address token,uint256 price,uint32 deliveryDays,bool active,uint64 createdAt)";
@@ -237,8 +461,7 @@ const ERRS = [
 const ABI_MARKET = [
   "function serviceCount() view returns (uint256)",
   "function memberCount() view returns (uint256)",
-  "function hasProfile(address user) view returns (bool)",
-  "function getProfile(address user) view returns (" + PROFILE_T + ")",
+  "function getMembers(uint256 start,uint256 count) view returns (address[])",
   "function getProfiles(address[] users) view returns (" + PROFILE_T + "[])",
   "function getServices(uint256 start,uint256 count) view returns (" + SERVICE_T + "[])",
   "function getDeals(uint256 start,uint256 count) view returns (" + DEAL_T + "[])",
@@ -273,6 +496,7 @@ function h(tag, props, ...kids){
     if(k === "class") e.className = v;
     else if(k === "on"){ for(const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn); }
     else if(k === "style") e.setAttribute("style", v);
+    else if(k === "html") e.innerHTML = v; /* static strings only, never chain data */
     else if(k in e && k !== "list"){ try{ e[k] = v; }catch(_){ e.setAttribute(k, v); } }
     else e.setAttribute(k, v === true ? "" : v);
   }
@@ -282,30 +506,44 @@ function h(tag, props, ...kids){
   }
   return e;
 }
+const SEAL = '<svg aria-hidden="true"><use href="#seal"/></svg>';
 const short = a => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
 const sameAddr = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
-function safeLink(u){
-  try{ const x = new URL(u); return x.protocol === "https:" ? x.href : null; }catch(_){ return null; }
-}
+function safeLink(u){ try{ const x = new URL(u); return x.protocol === "https:" ? x.href : null; }catch(_){ return null; } }
 function fmtAmt(v, dec){
   const s = ethers.formatUnits(v, dec == null ? CFG.tokenDecimals : dec);
   const parts = s.split("."); const i = parts[0]; const f = (parts[1] || "").slice(0, 2).replace(/0+$/, "");
   const fi = i.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return f ? fi + "." + f : fi;
 }
-function fmtQor(v){
-  const n = Number(ethers.formatEther(v));
-  return n >= 100 ? n.toFixed(0) : n.toFixed(2);
-}
-function fmtDate(sec){
-  return new Date(Number(sec) * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-}
+const fmtQor = v => { const n = Number(ethers.formatEther(v)); return n >= 100 ? n.toFixed(0) : n.toFixed(2); };
+const fmtDate = sec => new Date(Number(sec) * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 function fmtLeft(sec){
   if(sec <= 0) return "now";
   const d = Math.floor(sec / 86400), hh = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
-  if(d > 0) return d + "d " + hh + "h";
-  if(hh > 0) return hh + "h " + m + "m";
-  return Math.max(1, m) + "m";
+  if(d > 0) return d + "d " + hh + "h"; if(hh > 0) return hh + "h " + m + "m"; return Math.max(1, m) + "m";
+}
+function ago(sec){
+  if(sec < 45) return "just now"; if(sec < 3600) return Math.round(sec / 60) + " min ago";
+  if(sec < 86400) return Math.round(sec / 3600) + " h ago"; return Math.round(sec / 86400) + " d ago";
+}
+function hue(addr){ let x = 0; for(let i = 2; i < 12; i++) x = (x * 31 + addr.charCodeAt(i)) % 360; return x; }
+function avatar(name, addr, cls){
+  const a = hue(addr || "0x0000000000"), b = (a + 55) % 360;
+  return h("div", { class: "avatar" + (cls ? " " + cls : ""), style: "background:linear-gradient(135deg,hsl(" + a + " 60% 45%),hsl(" + b + " 65% 32%))" },
+    ((name || "?").trim().charAt(0) || "?").toUpperCase());
+}
+function animateNumber(el, to, decimals){
+  const fmt = n => n.toLocaleString(undefined, { maximumFractionDigits: decimals || 0 });
+  const from = Number(el.dataset.v || 0); el.dataset.v = String(to);
+  if(from === to || REDUCED){ el.textContent = fmt(to); }
+  else {
+    const t0 = performance.now(), dur = 800;
+    const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if(k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  if(from !== to && el.dataset.init){ el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+  el.dataset.init = "1";
 }
 
 /* 0x address -> qor1 address (the faucet only accepts qor1) */
@@ -317,8 +555,8 @@ function toQor(addr){
   for(const v of bytes){ acc = (acc << 8) | v; bits += 8; while(bits >= 5){ bits -= 5; data.push((acc >> bits) & 31); } acc &= (1 << bits) - 1; }
   if(bits > 0) data.push((acc << (5 - bits)) & 31);
   const G = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
-  const hrp = "qor";
-  const exp = []; for(const c of hrp) exp.push(c.charCodeAt(0) >> 5); exp.push(0); for(const c of hrp) exp.push(c.charCodeAt(0) & 31);
+  const hrp = "qor"; const exp = [];
+  for(const c of hrp) exp.push(c.charCodeAt(0) >> 5); exp.push(0); for(const c of hrp) exp.push(c.charCodeAt(0) & 31);
   let chk = 1;
   for(const x of exp.concat(data, [0, 0, 0, 0, 0, 0])){
     const b = chk >> 25; chk = ((chk & 0x1ffffff) << 5) ^ x;
@@ -334,9 +572,7 @@ const BUSY = /too many concurrent|429|503|timeout|ECONNRESET|fetch failed|failed
 let active = 0; const queue = [];
 function limited(fn){ return new Promise((res, rej) => { queue.push({ fn, res, rej }); pump(); }); }
 function pump(){ while(active < 2 && queue.length){ const j = queue.shift(); active++; runJob(j); } }
-async function runJob(j){
-  try{ j.res(await retry(j.fn)); }catch(e){ j.rej(e); }finally{ active--; pump(); }
-}
+async function runJob(j){ try{ j.res(await retry(j.fn)); }catch(e){ j.rej(e); }finally{ active--; pump(); } }
 async function retry(fn, tries){
   tries = tries || 6;
   for(let i = 1; ; i++){
@@ -355,9 +591,9 @@ function friendly(e){
     NotAllowed: "You are not allowed to do that on this deal.",
     TooEarly: "Too early: the deadline or review window has not passed yet.",
     WrongState: "This deal is not in the right state for that action.",
-    InvalidParams: "Invalid deal terms. The guardian must be different from both the client and the freelancer, and no address can be empty.",
-    InvalidInput: "Some of the values are not valid. Check the lengths and numbers.",
-    NotFreelancer: "Only freelancers can post services. Save your profile with “I offer services” ticked first.",
+    InvalidParams: "Invalid deal terms. The guardian must differ from both the client and the freelancer, and no address can be empty.",
+    InvalidInput: "Some values are not valid. Check the lengths and numbers.",
+    NotFreelancer: "Only freelancers can post services. Save your profile with “offer services” ticked first.",
     NotOwner: "Only the owner of this listing can change it.",
     NoSuchService: "That listing does not exist."
   };
@@ -372,7 +608,6 @@ function friendly(e){
   if(/nonce too low/i.test(m)) return "Your wallet's nonce is out of date. Open the EVM window first, then in MetaMask use Settings, Advanced, Clear activity tab data, and retry.";
   return m.length > 240 ? m.slice(0, 240) + "…" : m;
 }
-
 function toast(msg, kind, link){
   const t = h("div", { class: "toast " + (kind || "") }, msg, link ? [" ", h("a", { href: link.href, target: "_blank", rel: "noopener" }, link.text)] : null);
   $("#toasts").append(t);
@@ -383,12 +618,14 @@ function toast(msg, kind, link){
 const S = {
   eth: null, provider: null, signer: null, account: null,
   read: null, M: null, S: null, T: null,
-  services: [], profiles: new Map(), deals: [], stats: null,
-  marketState: "idle", marketErr: "", dealsState: "idle", dealsErr: "",
+  services: [], profiles: new Map(), members: [], allDeals: [], events: [],
+  counts: null, block: 0, lastLive: 0, liveErr: false, prevDeals: null, prevSvc: null, flash: new Set(),
+  marketState: "idle", marketErr: "", setupClosed: false,
   qorBal: null, tokBal: null, win: null,
   blockTs: 0, blockAt: 0, tab: "market", filter: { cat: "All", q: "" }
 };
 const chainNow = () => S.blockTs ? S.blockTs + (Date.now() - S.blockAt) / 1000 : Date.now() / 1000;
+const myDeals = () => S.allDeals.filter(d => S.account && (sameAddr(d.client, S.account) || sameAddr(d.freelancer, S.account) || sameAddr(d.guardian, S.account))).sort((a, b) => b.id - a.id);
 
 function publicProvider(){
   const net = ethers.Network.from(CFG.chainId);
@@ -399,41 +636,26 @@ function bind(){
   S.T = new ethers.Contract(CFG.token, ABI_TOKEN, S.read);
   S.M = MARKET_OK ? new ethers.Contract(CFG.market, ABI_MARKET, S.read) : null;
 }
+const toProfile = p => ({ name: p.name, bio: p.bio, skills: p.skills, country: p.country, link: p.link, isFreelancer: p.isFreelancer, isClient: p.isClient, updatedAt: Number(p.updatedAt) });
+const toService = s => ({ id: Number(s.id), owner: ethers.getAddress(s.owner), title: s.title, description: s.description, category: s.category, token: ethers.getAddress(s.token), price: s.price, deliveryDays: Number(s.deliveryDays), active: s.active, createdAt: Number(s.createdAt) });
+const toDeal = d => ({ id: Number(d.id), client: ethers.getAddress(d.client), freelancer: ethers.getAddress(d.freelancer), refundTo: ethers.getAddress(d.refundTo), guardian: ethers.getAddress(d.guardian), token: ethers.getAddress(d.token), amount: d.amount, deliverBy: Number(d.deliverBy), reviewUntil: Number(d.reviewUntil), state: Number(d.state) });
 
-const toProfile = p => ({
-  name: p.name, bio: p.bio, skills: p.skills, country: p.country, link: p.link,
-  isFreelancer: p.isFreelancer, isClient: p.isClient, updatedAt: Number(p.updatedAt)
-});
-const toService = s => ({
-  id: Number(s.id), owner: ethers.getAddress(s.owner), title: s.title, description: s.description,
-  category: s.category, token: ethers.getAddress(s.token), price: s.price,
-  deliveryDays: Number(s.deliveryDays), active: s.active, createdAt: Number(s.createdAt)
-});
-const toDeal = d => ({
-  id: Number(d.id), client: ethers.getAddress(d.client), freelancer: ethers.getAddress(d.freelancer),
-  refundTo: ethers.getAddress(d.refundTo), guardian: ethers.getAddress(d.guardian),
-  token: ethers.getAddress(d.token), amount: d.amount, deliverBy: Number(d.deliverBy),
-  reviewUntil: Number(d.reviewUntil), state: Number(d.state)
-});
+const DEAL_VERB = { 1: "locked in escrow", 2: "delivered, awaiting approval", 3: "paid to the freelancer", 4: "refunded", 5: "cancelled" };
+const STATE_TEXT = { 1: ["Funds locked", "info"], 2: ["Delivered, awaiting approval", "warn"], 3: ["Paid to freelancer", "good"], 4: ["Refunded", ""], 5: ["Cancelled", ""] };
 
 /* ===================== wallet ===================== */
 function pickProvider(){
-  const w = window.ethereum;
-  if(!w) return null;
+  const w = window.ethereum; if(!w) return null;
   if(Array.isArray(w.providers)){ const mm = w.providers.find(p => p.isMetaMask); if(mm) return mm; }
   return w;
 }
 async function ensureChain(eth){
   const cur = await eth.request({ method: "eth_chainId" });
   if(parseInt(cur, 16) === CFG.chainId) return;
-  try{
-    await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CFG.chainHex }] });
-  }catch(e){
+  try{ await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CFG.chainHex }] }); }
+  catch(e){
     if(e && (e.code === 4902 || /unrecognized chain|not been added/i.test(String(e.message)))){
-      await eth.request({ method: "wallet_addEthereumChain", params: [{
-        chainId: CFG.chainHex, chainName: CFG.chainName,
-        nativeCurrency: { name: "QOR", symbol: "QOR", decimals: 18 }, rpcUrls: [CFG.rpc]
-      }] });
+      await eth.request({ method: "wallet_addEthereumChain", params: [{ chainId: CFG.chainHex, chainName: CFG.chainName, nativeCurrency: { name: "QOR", symbol: "QOR", decimals: 18 }, rpcUrls: [CFG.rpc] }] });
     } else throw e;
   }
   const after = await eth.request({ method: "eth_chainId" });
@@ -442,42 +664,30 @@ async function ensureChain(eth){
 async function connect(silent){
   const eth = pickProvider();
   if(!eth){
-    if(!silent) toast("No browser wallet found. Install MetaMask, then import the same recovery phrase you use in QoreX.", "err");
+    if(!silent) toast("This page needs MetaMask to sign transactions. QoreX alone can't do it. Install MetaMask, import your QoreX account, then reload.", "err", { href: CFG.metamask, text: "Get MetaMask" });
     return false;
   }
   try{
     const accts = await eth.request({ method: silent ? "eth_accounts" : "eth_requestAccounts" });
     if(!accts || !accts.length) return false;
     await ensureChain(eth);
-    S.eth = eth;
-    S.provider = new ethers.BrowserProvider(eth);
-    S.signer = await S.provider.getSigner();
-    S.account = ethers.getAddress(accts[0]);
-    S.read = S.provider;
-    bind();
+    S.eth = eth; S.provider = new ethers.BrowserProvider(eth); S.signer = await S.provider.getSigner();
+    S.account = ethers.getAddress(accts[0]); S.read = S.provider; bind();
     eth.on && eth.on("accountsChanged", () => location.reload());
     eth.on && eth.on("chainChanged", () => location.reload());
     renderConnect();
-    await Promise.all([loadMarket(), refreshAccount()]);
-    if(S.tab === "deals") loadDeals();
-    renderProfile();
+    await Promise.all([loadLive(true), refreshAccount()]);
+    renderAll();
     return true;
-  }catch(e){
-    if(!silent) toast(friendly(e), "err");
-    return false;
-  }
+  }catch(e){ if(!silent) toast(friendly(e), "err"); return false; }
 }
-async function needWallet(){
-  if(S.account) return true;
-  return await connect(false);
-}
+async function needWallet(){ return S.account ? true : await connect(false); }
 
 async function refreshAccount(){
   if(!S.account) return;
   try{ S.qorBal = await limited(() => S.read.getBalance(S.account)); }catch(_){}
   try{ S.tokBal = await limited(() => S.T.balanceOf(S.account)); }catch(_){}
-  renderChips(); renderOnboard();
-  checkWindow();
+  renderChips(); renderOnboard(); checkWindow();
 }
 async function checkWindow(){
   if(!S.account) return;
@@ -485,21 +695,12 @@ async function checkWindow(){
     const r = await fetch(CFG.api + "/qorechain/pqc/v1/evm_window/" + toQor(S.account), { cache: "no-store" });
     if(!r.ok) throw new Error("http " + r.status);
     const j = await r.json();
-    S.win = (j && j.found && j.live) ? {
-      state: j.native_only ? "scoped" : (Number(j.remaining_txs) <= 2 ? "low" : "open"),
-      txs: Number(j.remaining_txs), blocks: Number(j.remaining_blocks)
-    } : { state: "closed" };
+    S.win = (j && j.found && j.live) ? { state: j.native_only ? "scoped" : (Number(j.remaining_txs) <= 2 ? "low" : "open"), txs: Number(j.remaining_txs), blocks: Number(j.remaining_blocks) } : { state: "closed" };
   }catch(_){ S.win = { state: "unknown" }; }
   renderChips(); renderOnboard();
 }
-async function refreshChainTime(){
-  try{
-    const b = await limited(() => S.read.getBlock("latest"));
-    if(b){ S.blockTs = Number(b.timestamp); S.blockAt = Date.now(); }
-  }catch(_){}
-}
 
-/* ===================== data loading ===================== */
+/* ===================== live data ===================== */
 async function loadProfiles(addrs){
   if(!S.M) return;
   const need = [...new Set(addrs)].filter(a => !S.profiles.has(a));
@@ -509,53 +710,72 @@ async function loadProfiles(addrs){
     chunk.forEach((a, k) => S.profiles.set(a, toProfile(res[k])));
   }
 }
-async function loadMarket(){
-  if(!S.read) S.read = publicProvider();
-  if(!S.S) bind();
-  if(!MARKET_OK){ S.marketState = "unconfigured"; renderMarket(); renderStats(); return; }
-  S.marketState = "loading"; renderMarket();
+async function loadServices(){
+  const sc = S.counts.services, list = [];
+  for(let start = 1; start <= sc; start += 50){
+    const page = await limited(() => S.M.getServices(start, 50));
+    for(const s of page) list.push(toService(s));
+  }
+  if(S.prevSvc) for(const s of list) if(!S.prevSvc.has(s.id)) S.flash.add("svc:" + s.id);
+  S.prevSvc = new Set(list.map(s => s.id));
+  S.services = list;
+  S.profiles.clear();
+  const mc = S.counts.members, start = Math.max(0, mc - 50);
+  const members = mc ? (await limited(() => S.M.getMembers(start, 50))).map(a => ethers.getAddress(a)) : [];
+  S.members = members;
+  await loadProfiles(list.map(s => s.owner).concat(members, S.account ? [S.account] : []));
+}
+async function loadAllDeals(){
+  const total = S.counts.deals, out = [];
+  for(let start = 1; start <= total; start += 50){
+    const page = await limited(() => S.M.getDeals(start, 50));
+    for(const raw of page) out.push(toDeal(raw));
+  }
+  const nowSec = Math.floor(Date.now() / 1000);
+  if(S.prevDeals){
+    for(const d of out){
+      if(S.prevDeals.get(d.id) !== d.state){
+        S.flash.add("deal:" + d.id);
+        S.events.unshift({ t: nowSec, text: "Deal " + d.id + ": " + fmtAmt(d.amount) + " " + CFG.tokenSymbol + " " + DEAL_VERB[d.state], kind: d.state === 3 ? "ok" : (d.state >= 4 ? "bad" : "") });
+      }
+    }
+    S.events = S.events.slice(0, 30);
+  }
+  S.prevDeals = new Map(out.map(d => [d.id, d.state]));
+  S.allDeals = out;
+}
+async function refreshChainTime(){
+  try{ const b = await limited(() => S.read.getBlock("latest")); if(b){ S.blockTs = Number(b.timestamp); S.blockAt = Date.now(); } }catch(_){}
+}
+let loadingLive = false;
+async function loadLive(full){
+  if(!S.read){ S.read = publicProvider(); bind(); }
+  if(!MARKET_OK){ S.marketState = "unconfigured"; renderAll(); return; }
+  if(loadingLive) return; loadingLive = true;
+  if(S.marketState === "idle"){ S.marketState = "loading"; renderListings(); }
   try{
+    const bn = Number(await limited(() => S.read.getBlockNumber()));
     const sc = Number(await limited(() => S.M.serviceCount()));
     const mc = Number(await limited(() => S.M.memberCount()));
     const dc = Number(await limited(() => S.S.dealCount()));
-    S.stats = { services: sc, members: mc, deals: dc };
-    const list = [];
-    for(let start = 1; start <= sc; start += 50){
-      const page = await limited(() => S.M.getServices(start, 50));
-      for(const s of page) list.push(toService(s));
-    }
-    S.services = list;
-    S.profiles.clear();
-    await loadProfiles(list.map(s => s.owner).concat(S.account ? [S.account] : []));
+    S.block = bn;
+    const changed = !S.counts || S.counts.services !== sc || S.counts.members !== mc;
+    S.counts = { services: sc, members: mc, deals: dc };
+    if(full || changed) await loadServices();
+    await loadAllDeals();
     await refreshChainTime();
-    S.marketState = "ok";
+    S.marketState = "ok"; S.liveErr = false; S.lastLive = Date.now();
   }catch(e){
-    console.error(e); S.marketState = "error"; S.marketErr = friendly(e);
+    console.error(e); S.liveErr = true;
+    if(S.marketState !== "ok"){ S.marketState = "error"; S.marketErr = friendly(e); }
   }
-  renderMarket(); renderStats(); renderProfile();
+  loadingLive = false;
+  renderAll();
+  S.flash.clear();
 }
-async function loadDeals(){
-  if(!S.account || !S.M) { renderDeals(); return; }
-  S.dealsState = "loading"; renderDeals();
-  try{
-    const total = Number(await limited(() => S.S.dealCount()));
-    const mine = [];
-    for(let start = 1; start <= total; start += 50){
-      const page = await limited(() => S.M.getDeals(start, 50));
-      for(const raw of page){
-        const d = toDeal(raw);
-        if(sameAddr(d.client, S.account) || sameAddr(d.freelancer, S.account) || sameAddr(d.guardian, S.account)) mine.push(d);
-      }
-    }
-    mine.sort((a, b) => b.id - a.id);
-    S.deals = mine;
-    await loadProfiles(mine.flatMap(d => [d.client, d.freelancer]));
-    await refreshChainTime();
-    S.dealsState = "ok";
-  }catch(e){
-    console.error(e); S.dealsState = "error"; S.dealsErr = friendly(e);
-  }
-  renderDeals();
+async function pollBlock(){
+  if(document.hidden || !S.read) return;
+  try{ S.block = Number(await S.read.getBlockNumber()); renderBlock(); }catch(_){}
 }
 
 /* ===================== transactions ===================== */
@@ -572,10 +792,8 @@ async function waitReceipt(hash){
 async function send(label, contract, fn, args, fallbackGas){
   const c = contract.connect(S.signer);
   let gasLimit;
-  try{
-    const est = await c[fn].estimateGas(...args);
-    gasLimit = (est * 13n) / 10n + 20000n;
-  }catch(e){
+  try{ const est = await c[fn].estimateGas(...args); gasLimit = (est * 13n) / 10n + 20000n; }
+  catch(e){
     const msg = String((e && e.message) || e);
     if((e && (e.code === "CALL_EXCEPTION" || e.revert)) || /revert/i.test(msg)) throw e;
     gasLimit = fallbackGas;
@@ -589,8 +807,7 @@ async function send(label, contract, fn, args, fallbackGas){
 async function run(btn, fn){
   let label;
   if(btn){ btn.disabled = true; label = btn.textContent; btn.textContent = "Working…"; }
-  try{ await fn(); }
-  catch(e){ console.error(e); toast(friendly(e), "err"); }
+  try{ await fn(); }catch(e){ console.error(e); toast(friendly(e), "err"); }
   finally{ if(btn){ btn.disabled = false; btn.textContent = label; } }
 }
 
@@ -598,7 +815,10 @@ async function run(btn, fn){
 function renderConnect(){
   const b = $("#connectBtn");
   if(S.account){ b.textContent = short(S.account); b.className = "btn"; b.title = S.account; }
-  else { b.textContent = "Connect wallet"; b.className = "btn primary"; b.removeAttribute("title"); }
+  else { b.textContent = "Connect wallet"; b.className = "btn gold"; b.removeAttribute("title"); }
+}
+function renderBlock(){
+  $("#blockText").textContent = S.block ? "Block " + S.block.toLocaleString() : (S.liveErr ? "Offline" : "Connecting…");
 }
 function renderChips(){
   const w = $("#winChip"), b = $("#balChip");
@@ -608,17 +828,14 @@ function renderChips(){
   b.className = "chip" + (S.qorBal != null && S.qorBal < ethers.parseEther("0.2") ? " warn" : "");
   w.classList.remove("hidden");
   const ws = S.win ? S.win.state : "unknown";
-  const dot = h("span", { class: "dot" });
-  const text = { open: "EVM window open · " + (S.win && S.win.txs) + " txs left",
-    low: "EVM window almost used up · " + (S.win && S.win.txs) + " txs left",
-    scoped: "EVM window: QOR transfers only, reopen with “Any contract”",
+  const text = { open: "EVM window open, " + (S.win && S.win.txs) + " txs left",
+    low: "EVM window almost used up, " + (S.win && S.win.txs) + " txs left",
+    scoped: "Window allows QOR transfers only. Reopen with Any contract",
     closed: "No open EVM window. Open one in QoreX",
-    unknown: "EVM window: unknown. Open one in QoreX" }[ws];
+    unknown: "EVM window status unknown. Open one in QoreX" }[ws];
   w.className = "chip " + ({ open: "good", low: "warn", scoped: "warn", closed: "bad", unknown: "info" }[ws]);
-  w.replaceChildren(dot, text);
+  w.replaceChildren(text);
 }
-function avatar(name){ return h("div", { class: "avatar" }, (name || "?").trim().charAt(0).toUpperCase() || "?"); }
-
 function copyBtn(text){
   return h("button", { class: "copy", type: "button", on: { click: async () => {
     try{ await navigator.clipboard.writeText(text); toast("Copied.", "ok"); }catch(_){ toast("Copy failed. Select the text and copy it by hand.", "err"); }
@@ -633,138 +850,200 @@ function renderOnboard(){
   const items = [
     { done: !!S.account, title: "Set up your wallets",
       body: [h("span", { class: "muted" }, "Create an Ethereum (coin 60) account in "), h("a", { href: CFG.qorexDocs, target: "_blank", rel: "noopener" }, "QoreX"),
-        h("span", { class: "muted" }, " on Testnet, and import the same recovery phrase into MetaMask. QoreX opens the window; MetaMask signs here.")] },
-    { done: hasQor, title: "Get test QOR for network fees",
-      body: [h("span", { class: "muted" }, "The faucet needs sign-in and a "), h("code", null, "qor1…"), h("span", { class: "muted" }, " address. "),
-        h("a", { class: "btn sm", href: CFG.faucet, target: "_blank", rel: "noopener" }, "Open faucet ↗"),
+        h("span", { class: "muted" }, " on Testnet. Then install "), h("a", { href: CFG.metamask, target: "_blank", rel: "noopener" }, "MetaMask"),
+        h("span", { class: "muted" }, " and import the same account. QoreX opens the window, MetaMask signs here.")] },
+    { done: hasQor, title: "Get test QOR for fees",
+      body: [h("span", { class: "muted" }, "The faucet needs sign-in and a qor1 address. "), h("a", { class: "btn sm", href: CFG.faucet, target: "_blank", rel: "noopener" }, "Open faucet"),
         S.account ? h("div", { class: "small", style: "margin-top:6px" }, "Your qor1 address: ", h("span", { class: "mono" }, toQor(S.account)), copyBtn(toQor(S.account))) : null] },
     { done: winOk, title: "Open an EVM window in QoreX",
-      body: [h("span", { class: "muted" }, "Tap “MetaMask on QoreChain”, choose "), h("b", null, "Any contract"), h("span", { class: "muted" }, ", 3000 blocks, 20 transactions, cap 10 QOR. "),
-        h("a", { href: CFG.windowGuide, target: "_blank", rel: "noopener" }, "Guide ↗")] },
-    { done: !!S.account, title: "Connect MetaMask here",
-      body: [h("span", { class: "muted" }, "The button at the top right adds the QoreChain testnet (chain id 9800) to MetaMask for you.")] },
-    { done: hasTok, title: "Get free test dollars (" + CFG.tokenSymbol + ")",
-      body: [h("span", { class: "muted" }, "A demo token with no value, used to pay for services. "),
-        h("button", { class: "btn sm", on: { click: ev => run(ev.currentTarget, mintTokens) } }, "Get 1,000 " + CFG.tokenSymbol)] }
+      body: [h("span", { class: "muted" }, "Tap “MetaMask on QoreChain”, choose "), h("b", null, "Any contract"), h("span", { class: "muted" }, ", 3000 blocks, 20 transactions, cap 10 QOR. "), h("a", { href: CFG.windowGuide, target: "_blank", rel: "noopener" }, "Guide")] },
+    { done: !!S.account, title: "Connect MetaMask",
+      body: [h("span", { class: "muted" }, "The button at the top right adds the QoreChain testnet (chain id 9800) for you.")] },
+    { done: hasTok, title: "Get free test dollars",
+      body: [h("span", { class: "muted" }, "A demo token with no value, used to pay for services. "), h("button", { class: "btn sm", on: { click: ev => run(ev.currentTarget, mintTokens) } }, "Get 1,000 " + CFG.tokenSymbol)] }
   ];
   const doneCount = items.filter(i => i.done).length;
-  const ol = h("ol", { class: "todo" }, items.map((it, i) =>
-    h("li", null, h("div", { class: "tick" + (it.done ? " done" : "") }, it.done ? "✓" : String(i + 1)),
-      h("div", { class: "grow" }, h("b", null, it.title), h("div", null, it.body)))));
-  box.replaceChildren(h("details", { class: "card", open: doneCount < 5 },
-    h("summary", null, h("b", { style: "color:var(--text)" }, "Get set up"), " · " + doneCount + " of 5 done"), ol));
-}
-function renderStats(){
-  const el = $("#stats");
-  if(!S.stats){ el.replaceChildren(); return; }
-  const st = (n, l) => h("div", { class: "stat" }, h("b", null, String(n)), h("span", { class: "muted small" }, l));
-  el.replaceChildren(st(S.stats.services, "services listed"), st(S.stats.members, "members"), st(S.stats.deals, "escrow deals"));
+  const det = h("details", { class: "setup", open: doneCount < 5 && !S.setupClosed },
+    h("summary", null, h("span", null, "Get set up"), h("span", { class: "muted small", style: "font-family:var(--body);font-weight:500" }, doneCount + " of 5 done")),
+    h("ol", null, items.map((it, i) => h("li", null, h("div", { class: "tick" + (it.done ? " done" : "") }, it.done ? "✓" : String(i + 1)),
+      h("div", { class: "grow" }, h("b", null, it.title), h("div", null, it.body))))));
+  det.addEventListener("toggle", () => { S.setupClosed = !det.open; });
+  box.replaceChildren(det);
 }
 
-function serviceCard(s){
+const activeServices = () => S.services.filter(s => s.active);
+function renderLedger(){
+  const act = activeServices();
+  let esc = 0n, paid = 0n;
+  for(const d of S.allDeals){ if(d.state === 1 || d.state === 2) esc += d.amount; if(d.state === 3) paid += d.amount; }
+  animateNumber($("#n-escrow"), Number(ethers.formatUnits(esc, CFG.tokenDecimals)), 2);
+  animateNumber($("#n-paid"), Number(ethers.formatUnits(paid, CFG.tokenDecimals)), 2);
+  animateNumber($("#n-list"), act.length);
+  animateNumber($("#n-mem"), S.counts ? S.counts.members : 0);
+  animateNumber($("#n-deals"), S.counts ? S.counts.deals : 0);
+}
+function renderAgo(){
+  const el = $("#ago");
+  if(!S.lastLive){ el.textContent = S.liveErr ? "Can't reach the chain. Retrying." : "Loading…"; return; }
+  const s = Math.round((Date.now() - S.lastLive) / 1000);
+  el.textContent = (S.liveErr ? "Retrying. Last update " : "Updated ") + (s < 5 ? "just now" : s + " s ago");
+}
+
+function tickerItems(){
+  const items = [];
+  [...S.allDeals].sort((a, b) => b.id - a.id).slice(0, 5).forEach(d => items.push({ kind: d.state === 3 ? "ok" : (d.state >= 4 ? "bad" : "info"), b: "Deal " + d.id, text: fmtAmt(d.amount) + " " + CFG.tokenSymbol + " " + DEAL_VERB[d.state] }));
+  [...activeServices()].sort((a, b) => b.id - a.id).slice(0, 5).forEach(s => items.push({ kind: "", b: "New listing", text: s.title + " for " + fmtAmt(s.price) + " " + CFG.tokenSymbol }));
+  const base = [{ kind: "ok", b: "Escrow", text: "payment is locked before work starts" }, { kind: "", b: "Guardian", text: "only a separate account can cancel a deal" }, { kind: "info", b: "Testnet", text: "tokens here have no value" }];
+  while(items.length < 6) items.push(base[items.length % base.length]);
+  return items;
+}
+function renderTicker(){
+  const items = tickerItems();
+  const mk = (it, hidden) => h("span", { class: "it", "aria-hidden": hidden ? "true" : null }, h("span", { class: "dot " + it.kind }), h("b", null, it.b), it.text);
+  const track = $("#tickerTrack");
+  track.style.setProperty("--dur", Math.max(40, items.length * 7) + "s");
+  track.replaceChildren(...items.map(it => mk(it, false)), ...items.map(it => mk(it, true)));
+}
+
+function renderBoard(){
+  const eb = $("#escrowBoard");
+  const deals = [...S.allDeals].sort((a, b) => b.id - a.id).slice(0, 5);
+  if(!deals.length) eb.replaceChildren(h("li", { class: "muted" }, "No deals yet. The first one to lock funds shows up here."));
+  else eb.replaceChildren(...deals.map(d => {
+    const step = d.state === 1 ? 0 : d.state === 2 ? 1 : d.state === 3 ? 2 : -1;
+    const nodes = [];
+    for(let i = 0; i < 3; i++){
+      nodes.push(h("span", { class: "s" + (step >= i ? " on" : "") + (step === i ? " now" : "") }));
+      if(i < 2) nodes.push(h("span", { class: "l" + (step > i ? " on" : "") }));
+    }
+    return h("li", { class: S.flash.has("deal:" + d.id) ? "flash" : "" },
+      h("div", { class: "row between" }, h("b", null, "Deal " + d.id), h("span", null, fmtAmt(d.amount) + " " + CFG.tokenSymbol)),
+      h("div", { class: "t" }, STATE_TEXT[d.state][0]),
+      step < 0 ? null : h("div", { class: "track3" + (step === 2 ? " end" : "") }, nodes),
+      step < 0 ? null : h("div", { class: "labels3" }, h("span", null, "Locked"), h("span", null, "Delivered"), h("span", null, "Paid")));
+  }));
+
+  const now = chainNow(), feed = [];
+  S.services.forEach(s => { const p = S.profiles.get(s.owner); feed.push({ t: s.createdAt, text: ((p && p.name) || short(s.owner)) + " listed “" + s.title + "” for " + fmtAmt(s.price) + " " + CFG.tokenSymbol }); });
+  S.members.forEach(a => { const p = S.profiles.get(a); if(p && p.updatedAt) feed.push({ t: p.updatedAt, text: (p.name || short(a)) + " is on Surety as " + (p.isFreelancer && p.isClient ? "a freelancer and client" : p.isFreelancer ? "a freelancer" : "a client") }); });
+  S.events.forEach(e => feed.push(e));
+  feed.sort((a, b) => b.t - a.t);
+  const ac = $("#activity");
+  if(!feed.length) ac.replaceChildren(h("li", { class: "muted" }, "Nothing yet. Create a profile and post the first service."));
+  else ac.replaceChildren(...feed.slice(0, 8).map(f => h("li", { class: S.events.includes(f) && S.flash.size ? "flash" : "" }, f.text, h("div", { class: "t" }, ago(Math.max(0, now - f.t))))));
+}
+
+const CAT_HUE = { Development: "#3b4aa8", Design: "#a8423b", Writing: "#2f7a5b", Translation: "#7b4aa8", Marketing: "#a87b2f", Consulting: "#2f6f8a", Other: "#555a7a" };
+function certCard(s){
   const p = S.profiles.get(s.owner);
   const nm = (p && p.name) || short(s.owner);
   const mine = sameAddr(s.owner, S.account);
   const link = p && p.link ? safeLink(p.link) : null;
-  return h("article", { class: "card service" },
-    h("div", { class: "row between" }, h("span", { class: "pill" }, s.category || "Other"), h("span", { class: "price" }, fmtAmt(s.price) + " " + CFG.tokenSymbol)),
-    h("h3", null, s.title),
-    h("p", { class: "muted clamp" }, s.description || "No description."),
-    h("div", { class: "who" }, avatar(nm),
-      h("div", null, h("strong", null, link ? h("a", { href: link, target: "_blank", rel: "noopener noreferrer nofollow" }, nm) : nm),
-        h("div", { class: "muted small" }, [p && p.country, p && p.skills].filter(Boolean).join(" · ") || short(s.owner)))),
+  const fresh = chainNow() - s.createdAt < 3600;
+  return h("article", { class: "cert" + (S.flash.has("svc:" + s.id) ? " flash" : ""), "data-id": s.id },
     h("div", { class: "row between" },
-      h("span", { class: "muted small" }, "Delivery in " + s.deliveryDays + " day" + (s.deliveryDays === 1 ? "" : "s")),
-      mine ? h("span", { class: "chip" }, "Your service")
-           : h("button", { class: "btn primary sm", on: { click: () => openHire(s) } }, "Hire")));
+      h("span", { class: "row", style: "gap:0" }, h("span", { class: "stamp", style: "color:" + (CAT_HUE[s.category] || CAT_HUE.Other) }, s.category || "Other"), fresh ? h("span", { class: "new" }, "New") : null),
+      h("span", { class: "serial" }, "No. " + String(s.id).padStart(4, "0"))),
+    h("h3", null, s.title),
+    h("p", { class: "desc" }, s.description || "No description."),
+    h("span", { class: "seal", html: SEAL, title: "Held in Surety escrow" }),
+    h("div", { class: "foot" },
+      h("div", { class: "ftop" },
+        h("div", { class: "who" }, avatar(nm, s.owner),
+          h("div", { style: "min-width:0" }, h("strong", null, link ? h("a", { href: link, target: "_blank", rel: "noopener noreferrer nofollow" }, nm) : nm),
+            h("span", null, [p && p.country, p && p.skills].filter(Boolean).join(", ") || short(s.owner)))),
+        h("div", { class: "amt" }, h("b", null, fmtAmt(s.price)), h("small", null, CFG.tokenSymbol + ", " + s.deliveryDays + (s.deliveryDays === 1 ? " day" : " days")))),
+      h("div", { class: "go" }, mine ? h("span", { class: "mine" }, "Your listing") : h("button", { class: "btn ink sm", on: { click: () => openHire(s) } }, "Hire"))));
 }
-function renderMarket(){
-  const g = $("#grid");
-  const warn = $("#cfgWarn");
-  if(!MARKET_OK){
-    warn.classList.remove("hidden");
-    warn.textContent = "The marketplace contract address is not set yet. Run the deploy script, which fills it in automatically.";
-  } else warn.classList.add("hidden");
+function renderListings(){
+  const g = $("#grid"), warn = $("#cfgWarn");
+  if(!MARKET_OK){ warn.classList.remove("hidden"); warn.textContent = "The marketplace contract address is not set yet. Run the deploy script, which fills it in automatically."; }
+  else warn.classList.add("hidden");
 
-  if(S.marketState === "loading" || S.marketState === "idle"){
-    g.replaceChildren(h("div", { class: "skeleton" }), h("div", { class: "skeleton" }), h("div", { class: "skeleton" })); return;
-  }
+  const act = activeServices();
+  $("#cats").replaceChildren(...["All"].concat(CATEGORIES).map(c => {
+    const n = c === "All" ? act.length : act.filter(s => s.category === c).length;
+    return h("button", { type: "button", class: S.filter.cat === c ? "on" : "", on: { click: () => { S.filter.cat = c; renderListings(); } } }, c === "All" ? "All markets" : c, h("i", null, String(n)));
+  }));
+  $("#listCount").textContent = S.marketState === "ok" ? act.length + " open" : "";
+
+  if(S.marketState === "loading" || S.marketState === "idle"){ g.replaceChildren(h("div", { class: "skeleton" }), h("div", { class: "skeleton" })); return; }
   if(S.marketState === "unconfigured"){ g.replaceChildren(); return; }
   if(S.marketState === "error"){
-    g.replaceChildren(h("div", { class: "notice err", style: "grid-column:1/-1" },
-      h("b", null, "Could not load the marketplace. "), S.marketErr, " ",
-      h("div", { class: "row", style: "margin-top:8px" },
-        h("button", { class: "btn sm", on: { click: loadMarket } }, "Try again"),
-        S.account ? null : h("button", { class: "btn sm primary", on: { click: () => connect(false) } }, "Connect wallet to load via MetaMask")))); return;
+    g.replaceChildren(h("div", { class: "notice err", style: "grid-column:1/-1" }, h("b", null, "Could not load the marketplace. "), S.marketErr,
+      h("div", { class: "row", style: "margin-top:10px" },
+        h("button", { class: "btn sm", on: { click: () => { S.marketState = "idle"; loadLive(true); } } }, "Try again"),
+        S.account ? null : h("button", { class: "btn gold sm", on: { click: () => connect(false) } }, "Connect wallet to load via MetaMask")))); return;
   }
   const q = S.filter.q.trim().toLowerCase();
-  const list = S.services.filter(s => {
-    if(!s.active) return false;
+  const list = act.filter(s => {
     if(S.filter.cat !== "All" && s.category !== S.filter.cat) return false;
     if(!q) return true;
     const p = S.profiles.get(s.owner) || {};
     return [s.title, s.description, s.category, p.name, p.skills, p.country].join(" ").toLowerCase().includes(q);
-  }).reverse();
+  }).sort((a, b) => b.id - a.id);
   if(!list.length){
-    g.replaceChildren(h("div", { class: "card empty", style: "grid-column:1/-1" },
-      S.services.length ? "No services match your search." : "No services yet. Be the first: create a freelancer profile and post a service.",
-      h("div", { style: "margin-top:12px" }, h("button", { class: "btn primary", on: { click: () => showTab("profile") } }, "Create a profile")))); return;
+    g.replaceChildren(h("div", { class: "empty" }, h("h3", null, act.length ? "Nothing matches that search" : "No open listings yet"),
+      h("p", null, act.length ? "Try another word or category." : "Create a freelancer profile and post the first service."),
+      act.length ? null : h("button", { class: "btn gold", on: { click: () => showTab("profile") } }, "Create a profile"))); return;
   }
-  g.replaceChildren(...list.map(serviceCard));
+  g.replaceChildren(...list.map(certCard));
+}
+function renderAll(){
+  renderBlock(); renderLedger(); renderTicker(); renderBoard(); renderListings(); renderOnboard(); renderAgo();
+  renderProfile(); renderDeals(); renderContracts(); renderConnect();
 }
 
 /* ---------- profile tab ---------- */
-function field(label, input, hint){
-  return h("div", { class: "field" }, h("label", null, label), input, hint ? h("div", { class: "hint" }, hint) : null);
+function field(label, input, hint){ return h("div", { class: "field" }, h("label", null, label), input, hint ? h("div", { class: "hint" }, hint) : null); }
+function profileCard(v, addr){
+  const link = v.link ? safeLink(v.link) : null;
+  return h("div", { class: "pcard" },
+    h("div", { class: "who" }, avatar(v.name || "?", addr), h("div", null, h("h3", null, v.name || "Your name"), h("span", { style: "color:var(--paper-muted);font-size:14px" }, v.country || "Country"))),
+    v.skills ? h("p", { style: "margin-bottom:8px" }, v.skills) : null,
+    h("p", null, v.bio || "A short note about you will show here."),
+    h("div", { class: "row", style: "gap:6px" }, v.fl ? h("span", { class: "pill" }, "Offers services") : null, v.cl ? h("span", { class: "pill" }, "Hires") : null),
+    link ? h("p", { style: "margin:10px 0 0" }, h("a", { href: link, target: "_blank", rel: "noopener noreferrer nofollow", style: "color:var(--paper-ink)" }, link)) : null);
 }
 function renderProfile(){
   const box = $("#tab-profile");
   if(!S.account){
-    box.replaceChildren(h("div", { class: "card empty" }, h("p", null, "Connect your wallet to create or edit your profile."),
-      h("button", { class: "btn primary", on: { click: () => connect(false) } }, "Connect wallet"))); return;
+    box.replaceChildren(h("div", { class: "empty" }, h("h3", null, "Connect your wallet"), h("p", null, "Your profile is tied to your wallet address."), h("button", { class: "btn gold", on: { click: () => connect(false) } }, "Connect wallet"))); return;
   }
   if(!MARKET_OK){ box.replaceChildren(h("div", { class: "notice warn" }, "Marketplace contract is not configured yet.")); return; }
-  const p = S.profiles.get(S.account);
-  const has = p && p.updatedAt > 0;
+  const p = S.profiles.get(S.account); const has = p && p.updatedAt > 0;
   const f = {
     name: h("input", { maxLength: LIMITS.name, value: has ? p.name : "", placeholder: "Your name or studio name" }),
     country: h("input", { maxLength: LIMITS.country, value: has ? p.country : "", placeholder: "Nigeria" }),
     skills: h("input", { maxLength: LIMITS.skills, value: has ? p.skills : "", placeholder: "Solidity, React, UI design" }),
-    link: h("input", { maxLength: LIMITS.link, value: has ? p.link : "", placeholder: "https://… (portfolio or X profile, optional)" }),
+    link: h("input", { maxLength: LIMITS.link, value: has ? p.link : "", placeholder: "https://… portfolio or X profile (optional)" }),
     bio: h("textarea", { maxLength: LIMITS.bio, placeholder: "What you do and how you work" }),
     fl: h("input", { type: "checkbox", checked: has ? p.isFreelancer : true }),
     cl: h("input", { type: "checkbox", checked: has ? p.isClient : false })
   };
   f.bio.value = has ? p.bio : "";
-  const save = h("button", { class: "btn primary", on: { click: ev => run(ev.currentTarget, async () => {
+  const previewBox = h("div");
+  const upd = () => previewBox.replaceChildren(profileCard({ name: f.name.value.trim(), country: f.country.value.trim(), skills: f.skills.value.trim(), bio: f.bio.value.trim(), link: f.link.value.trim(), fl: f.fl.checked, cl: f.cl.checked }, S.account));
+  Object.values(f).forEach(el => { el.addEventListener("input", upd); el.addEventListener("change", upd); }); upd();
+  const save = h("button", { class: "btn gold", on: { click: ev => run(ev.currentTarget, async () => {
     const link = f.link.value.trim();
     if(!f.name.value.trim()) throw new Error("Please enter a name.");
     if(!f.fl.checked && !f.cl.checked) throw new Error("Pick at least one role.");
     if(link && !safeLink(link)) throw new Error("The link must start with https://");
-    await send("Save profile", S.M, "setProfile", [{
-      name: f.name.value.trim(), bio: f.bio.value.trim(), skills: f.skills.value.trim(), country: f.country.value.trim(),
-      link, isFreelancer: f.fl.checked, isClient: f.cl.checked
-    }], 1200000n);
-    S.profiles.delete(S.account);
-    await loadProfiles([S.account]);
-    await refreshAccount();
-    renderProfile(); renderMarket();
+    await send("Save profile", S.M, "setProfile", [{ name: f.name.value.trim(), bio: f.bio.value.trim(), skills: f.skills.value.trim(), country: f.country.value.trim(), link, isFreelancer: f.fl.checked, isClient: f.cl.checked }], 1200000n);
+    await loadLive(true); await refreshAccount(); renderProfile();
   }) } }, has ? "Update profile" : "Create profile");
-
-  const parts = [
+  const left = [
     h("h2", null, has ? "Your profile" : "Create your profile"),
     h("p", { class: "muted" }, "Profiles are stored on the QoreChain testnet and are public. Don't put private details here."),
-    h("div", { class: "card" },
+    h("div", { class: "panel", id: "profForm" },
       h("div", { class: "two" }, field("Name", f.name), field("Country", f.country)),
-      field("Skills", f.skills, "Comma separated"),
-      field("Link", f.link),
-      field("About you", f.bio),
-      h("div", { class: "field" }, h("label", null, "I want to…"),
-        h("div", { class: "checks" }, h("label", null, f.fl, "offer services (freelancer)"), h("label", null, f.cl, "hire people (client)"))),
+      field("Skills", f.skills, "Separate with commas"), field("Link", f.link), field("About you", f.bio),
+      h("div", { class: "field" }, h("label", null, "I want to"), h("div", { class: "checks" }, h("label", null, f.fl, "offer services"), h("label", null, f.cl, "hire people"))),
       save)
   ];
-  if(has && p.isFreelancer) parts.push(servicesPanel());
-  box.replaceChildren(...parts);
+  if(has && p.isFreelancer) left.push(servicesPanel());
+  box.replaceChildren(h("div", { class: "profileGrid" }, h("div", null, left), h("div", { class: "preview" }, h("h3", null, "How clients see you"), previewBox)));
 }
 function servicesPanel(){
   const f = {
@@ -774,38 +1053,31 @@ function servicesPanel(){
     price: h("input", { type: "number", min: "1", step: "any", placeholder: "250" }),
     days: h("input", { type: "number", min: "1", max: "365", step: "1", value: "7" })
   };
-  const post = h("button", { class: "btn primary", on: { click: ev => run(ev.currentTarget, async () => {
+  const post = h("button", { class: "btn gold", on: { click: ev => run(ev.currentTarget, async () => {
     const title = f.title.value.trim();
     if(!title) throw new Error("Give your service a title.");
-    let price;
-    try{ price = ethers.parseUnits(String(f.price.value || "0"), CFG.tokenDecimals); }catch(_){ throw new Error("Enter a valid price."); }
+    let price; try{ price = ethers.parseUnits(String(f.price.value || "0"), CFG.tokenDecimals); }catch(_){ throw new Error("Enter a valid price."); }
     if(price <= 0n) throw new Error("The price must be above zero.");
     const days = parseInt(f.days.value, 10);
     if(!(days >= 1 && days <= 365)) throw new Error("Delivery time must be 1 to 365 days.");
-    await send("Post service", S.M, "createService", [{
-      title, description: f.desc.value.trim(), category: f.cat.value, token: CFG.token, price, deliveryDays: days
-    }], 1500000n);
-    await loadMarket(); await refreshAccount(); renderProfile();
+    await send("Post service", S.M, "createService", [{ title, description: f.desc.value.trim(), category: f.cat.value, token: CFG.token, price, deliveryDays: days }], 1500000n);
+    await loadLive(true); await refreshAccount(); renderProfile();
   }) } }, "Post service");
-
-  const mine = S.services.filter(s => sameAddr(s.owner, S.account)).reverse();
-  return h("div", { style: "margin-top:22px" },
+  const mine = S.services.filter(s => sameAddr(s.owner, S.account)).sort((a, b) => b.id - a.id);
+  return h("div", { style: "margin-top:30px", id: "svcForm" },
     h("h2", null, "Your services"),
-    h("div", { class: "card", style: "margin-bottom:14px" },
-      h("div", { class: "two" }, field("Title", f.title), field("Category", f.cat)),
-      field("Description", f.desc),
-      h("div", { class: "two" }, field("Price (" + CFG.tokenSymbol + ")", f.price), field("Delivery time (days)", f.days)),
-      post),
-    mine.length ? h("div", { class: "grid" }, mine.map(s => h("article", { class: "card service" },
-      h("div", { class: "row between" }, h("span", { class: "pill" }, s.category), h("span", { class: "price" }, fmtAmt(s.price) + " " + CFG.tokenSymbol)),
+    h("div", { class: "panel", style: "margin-bottom:16px" },
+      h("div", { class: "two" }, field("Title", f.title), field("Category", f.cat)), field("Description", f.desc),
+      h("div", { class: "two" }, field("Price (" + CFG.tokenSymbol + ")", f.price), field("Delivery time (days)", f.days)), post),
+    mine.length ? h("div", { class: "listings" }, mine.map(s => h("article", { class: "cert" },
+      h("div", { class: "row between" }, h("span", { class: "stamp", style: "color:" + (CAT_HUE[s.category] || CAT_HUE.Other) }, s.category), h("span", { class: "serial" }, "No. " + String(s.id).padStart(4, "0"))),
       h("h3", null, s.title),
-      h("div", { class: "row between" },
-        h("span", { class: "chip " + (s.active ? "good" : "") }, s.active ? "Visible" : "Hidden"),
-        h("button", { class: "btn sm", on: { click: ev => run(ev.currentTarget, async () => {
-          await send(s.active ? "Hide service" : "Show service", S.M, "setServiceActive", [s.id, !s.active], 150000n);
-          await loadMarket(); renderProfile();
-        }) } }, s.active ? "Hide" : "Show again")))))
-      : h("div", { class: "muted" }, "You have not posted a service yet."));
+      h("div", { class: "foot" },
+        h("div", { class: "ftop" }, h("span", { class: "mine" }, s.active ? "Visible in the market" : "Hidden"), h("div", { class: "amt" }, h("b", null, fmtAmt(s.price)), h("small", null, CFG.tokenSymbol))),
+        h("div", { class: "go" }, h("button", { class: "btn ink sm", on: { click: ev => run(ev.currentTarget, async () => {
+          await send(s.active ? "Hide service" : "Show service", S.M, "setServiceActive", [s.id, !s.active], 150000n); await loadLive(true); renderProfile();
+        }) } }, s.active ? "Hide" : "Show again"))))))
+      : h("p", { class: "muted" }, "You have not posted a service yet."));
 }
 
 /* ---------- hire dialog ---------- */
@@ -818,12 +1090,11 @@ async function openHire(s){
   if(!(await needWallet())) return;
   if(sameAddr(s.owner, S.account)){ toast("You can't hire yourself.", "err"); return; }
   await refreshChainTime();
-  const p = S.profiles.get(s.owner);
-  const dlg = $("#hireDlg");
+  const p = S.profiles.get(s.owner), dlg = $("#hireDlg");
   const refund = h("input", { value: S.account, spellcheck: false });
   const guard = h("input", { value: CFG.guardian, spellcheck: false });
   const deadline = Math.floor(chainNow()) + s.deliveryDays * 86400;
-  const go = h("button", { class: "btn primary", on: { click: ev => run(ev.currentTarget, async () => {
+  const go = h("button", { class: "btn gold", on: { click: ev => run(ev.currentTarget, async () => {
     let refundTo, guardian;
     try{ refundTo = ethers.getAddress(refund.value.trim()); guardian = ethers.getAddress(guard.value.trim()); }
     catch(_){ throw new Error("The refund and guardian addresses must be valid 0x addresses."); }
@@ -833,116 +1104,114 @@ async function openHire(s){
     const allowance = await limited(() => S.T.allowance(S.account, CFG.surety));
     if(allowance < s.price) await send("Approve " + CFG.tokenSymbol, S.T, "approve", [CFG.surety, s.price], 150000n);
     await send("Lock funds in escrow", S.S, "createDeal", [s.owner, refundTo, guardian, s.token, s.price, BigInt(deadline)], 600000n);
-    dlg.close();
-    toast("Funds are locked. The freelancer can now start.", "ok");
-    await refreshAccount();
-    showTab("deals");
+    dlg.close(); toast("Funds are locked. The freelancer can now start.", "ok");
+    await refreshAccount(); await loadLive(false); showTab("deals");
   }) } }, "Lock " + fmtAmt(s.price) + " " + CFG.tokenSymbol + " and hire");
   dlg.replaceChildren(h("div", { class: "dlg" },
-    h("h2", null, "Hire for “" + s.title + "”"),
-    h("p", { class: "muted" }, (p && p.name ? p.name : short(s.owner)) + " · " + s.deliveryDays + " day" + (s.deliveryDays === 1 ? "" : "s") + " to deliver"),
-    h("div", { class: "card", style: "margin-bottom:14px" },
+    h("h2", { style: "font-size:26px" }, "Hire for “" + s.title + "”"),
+    h("p", { class: "muted" }, (p && p.name ? p.name : short(s.owner)) + " has " + s.deliveryDays + " day" + (s.deliveryDays === 1 ? "" : "s") + " to deliver."),
+    h("div", { class: "slip" },
       h("div", { class: "row between" }, h("span", null, "Amount to lock"), h("b", null, fmtAmt(s.price) + " " + CFG.tokenSymbol)),
-      h("div", { class: "row between small muted" }, h("span", null, "Delivery deadline"), h("span", null, fmtDate(deadline)))),
-    h("p", { class: "small muted" }, "Your funds go into the Surety escrow, not to the freelancer. The terms are fixed once you confirm. You approve the payment after delivery; if nothing is delivered by the deadline, the funds return to your refund address."),
+      h("div", { class: "row between small", style: "color:var(--paper-muted)" }, h("span", null, "Delivery deadline"), h("span", null, fmtDate(deadline)))),
+    h("p", { class: "small muted" }, "Your money goes into the Surety escrow, not to the freelancer. The terms are fixed once you confirm. You approve the payment after delivery. If nothing is delivered by the deadline, the money returns to your refund address."),
     h("details", null, h("summary", null, "Advanced: refund address and guardian"),
-      field("Refund address", refund, "Where funds go if the deal is cancelled or expires. A separate safe address means a stolen everyday key can't redirect refunds."),
-      field("Guardian", guard, "Only this account can cancel before delivery. Must differ from you and the freelancer.")),
-    h("div", { class: "row between", style: "margin-top:14px" },
-      h("button", { class: "btn", on: { click: () => dlg.close() } }, "Cancel"), go)));
+      field("Refund address", refund, "Where money goes if the deal is cancelled or expires. A separate safe address means a stolen everyday key can't redirect refunds."),
+      field("Guardian", guard, "Only this account can cancel before delivery. It must differ from you and the freelancer.")),
+    h("div", { class: "row between", style: "margin-top:14px" }, h("button", { class: "btn", on: { click: () => dlg.close() } }, "Cancel"), go)));
   dlg.showModal();
 }
 
 /* ---------- deals tab ---------- */
-const STATE_TEXT = { 1: ["Funds locked", "info"], 2: ["Delivered, awaiting approval", "warn"], 3: ["Paid to freelancer", "good"], 4: ["Refunded", ""], 5: ["Cancelled", ""] };
 function dealCard(d){
-  const me = S.account, now = chainNow();
-  const roles = [];
-  if(sameAddr(d.client, me)) roles.push("Client");
-  if(sameAddr(d.freelancer, me)) roles.push("Freelancer");
-  if(sameAddr(d.guardian, me)) roles.push("Guardian");
+  const me = S.account, now = chainNow(), roles = [];
+  if(sameAddr(d.client, me)) roles.push("Client"); if(sameAddr(d.freelancer, me)) roles.push("Freelancer"); if(sameAddr(d.guardian, me)) roles.push("Guardian");
   const nm = a => { const p = S.profiles.get(a); return (p && p.name ? p.name + " " : "") + "(" + short(a) + ")"; };
   const [stText, stKind] = STATE_TEXT[d.state] || ["Unknown", ""];
   const acts = [];
   const act = (label, cls, fn, args, gas, okMsg) => acts.push(h("button", { class: "btn sm " + cls, on: { click: ev => run(ev.currentTarget, async () => {
-    await send(label, S.S, fn, args, gas); if(okMsg) toast(okMsg, "ok"); await refreshAccount(); await loadDeals();
+    await send(label, S.S, fn, args, gas); if(okMsg) toast(okMsg, "ok"); await refreshAccount(); await loadLive(false);
   }) } }, label));
   if(d.state === 1){
-    if(sameAddr(d.freelancer, me)) act("Mark as delivered", "primary", "markDelivered", [d.id], 200000n);
+    if(sameAddr(d.freelancer, me)) act("Mark as delivered", "gold", "markDelivered", [d.id], 200000n);
     if(sameAddr(d.guardian, me)) act("Cancel deal (guardian)", "danger", "cancel", [d.id], 250000n);
     if(now > d.deliverBy) act("Refund (deadline passed)", "warn", "refundAfterExpiry", [d.id], 250000n);
   }
   if(d.state === 2){
-    if(sameAddr(d.client, me)) act("Approve and release payment", "primary", "approve", [d.id], 250000n, "Payment released to the freelancer.");
-    if(sameAddr(d.freelancer, me) && now > d.reviewUntil) act("Claim payment (review window over)", "primary", "claimAfterReview", [d.id], 250000n);
+    if(sameAddr(d.client, me)) act("Approve and release payment", "gold", "approve", [d.id], 250000n, "Payment released to the freelancer.");
+    if(sameAddr(d.freelancer, me) && now > d.reviewUntil) act("Claim payment (review window over)", "gold", "claimAfterReview", [d.id], 250000n);
   }
   const hint = [];
-  if(d.state === 1) hint.push("Deadline " + fmtDate(d.deliverBy) + " · " + (now > d.deliverBy ? "passed" : fmtLeft(d.deliverBy - now) + " left"));
-  if(d.state === 2) hint.push("Review window ends " + fmtDate(d.reviewUntil) + " · " + (now > d.reviewUntil ? "over" : fmtLeft(d.reviewUntil - now) + " left"));
+  if(d.state === 1) hint.push("Deadline " + fmtDate(d.deliverBy) + (now > d.deliverBy ? ", passed" : ", " + fmtLeft(d.deliverBy - now) + " left"));
+  if(d.state === 2) hint.push("Review window ends " + fmtDate(d.reviewUntil) + (now > d.reviewUntil ? ", over" : ", " + fmtLeft(d.reviewUntil - now) + " left"));
+  const step = d.state === 1 ? 0 : d.state === 2 ? 1 : d.state === 3 ? 2 : -1;
+  const nodes = [];
+  for(let i = 0; i < 3; i++){ nodes.push(h("span", { class: "s" + (step >= i ? " on" : "") + (step === i ? " now" : "") })); if(i < 2) nodes.push(h("span", { class: "l" + (step > i ? " on" : "") })); }
   const cell = (l, v) => h("div", null, h("span", null, l), v);
-  return h("article", { class: "card deal" },
-    h("div", { class: "row between" },
-      h("div", { class: "row" }, h("b", null, "Deal #" + d.id), roles.map(r => h("span", { class: "pill" }, r))),
-      h("span", { class: "chip " + stKind }, stText)),
-    h("div", { class: "price" }, fmtAmt(d.amount) + " " + CFG.tokenSymbol),
+  return h("article", { class: "deal" + (S.flash.has("deal:" + d.id) ? " flash" : "") },
+    h("div", { class: "row between" }, h("div", { class: "row" }, h("b", null, "Deal " + d.id), roles.map(r => h("span", { class: "pill" }, r))), h("span", { class: "chip " + stKind }, stText)),
+    h("div", { class: "amt" }, fmtAmt(d.amount), h("small", null, CFG.tokenSymbol)),
+    step >= 0 ? h("div", null, h("div", { class: "track3" + (step === 2 ? " end" : "") }, nodes), h("div", { class: "labels3" }, h("span", null, "Locked"), h("span", null, "Delivered"), h("span", null, "Paid"))) : null,
     h("div", { class: "meta" }, cell("Client", nm(d.client)), cell("Freelancer", nm(d.freelancer)), cell("Guardian", short(d.guardian)), cell("Refund address", short(d.refundTo))),
-    hint.length ? h("div", { class: "muted small" }, hint.join(" · ")) : null,
+    hint.length ? h("div", { class: "muted small" }, hint.join(". ")) : null,
     acts.length ? h("div", { class: "actions" }, acts) : null);
 }
 function renderDeals(){
   const box = $("#tab-deals");
   if(!S.account){
-    box.replaceChildren(h("div", { class: "card empty" }, h("p", null, "Connect your wallet to see your deals."),
-      h("button", { class: "btn primary", on: { click: () => connect(false) } }, "Connect wallet"))); return;
+    box.replaceChildren(h("div", { class: "empty" }, h("h3", null, "Connect your wallet"), h("p", null, "Your deals are the ones where your address is the client, freelancer or guardian."), h("button", { class: "btn gold", on: { click: () => connect(false) } }, "Connect wallet"))); return;
   }
   if(!MARKET_OK){ box.replaceChildren(h("div", { class: "notice warn" }, "Marketplace contract is not configured yet.")); return; }
-  const head = h("div", { class: "row between" }, h("h2", null, "My deals"), h("button", { class: "btn sm", on: { click: loadDeals } }, "Refresh"));
-  if(S.dealsState === "loading" || S.dealsState === "idle"){ box.replaceChildren(head, h("div", { class: "skeleton" })); return; }
-  if(S.dealsState === "error"){ box.replaceChildren(head, h("div", { class: "notice err" }, "Could not load your deals. ", S.dealsErr)); return; }
-  if(!S.deals.length){
-    box.replaceChildren(head, h("div", { class: "card empty" }, "No deals yet. Hire someone from the marketplace, or wait for a client to hire you.",
-      h("div", { style: "margin-top:12px" }, h("button", { class: "btn primary", on: { click: () => showTab("market") } }, "Browse services")))); return;
+  const head = h("div", { class: "sectionHead" }, h("h2", null, "My deals"), h("button", { class: "btn sm", on: { click: () => { loadLive(false); } } }, "Refresh"));
+  if(S.marketState === "loading" || S.marketState === "idle"){ box.replaceChildren(head, h("div", { class: "skeleton" })); return; }
+  if(S.marketState === "error"){ box.replaceChildren(head, h("div", { class: "notice err" }, "Could not load your deals. ", S.marketErr)); return; }
+  const mine = myDeals();
+  if(!mine.length){
+    box.replaceChildren(head, h("div", { class: "empty" }, h("h3", null, "No deals yet"), h("p", null, "Hire someone from the marketplace, or wait for a client to hire you."), h("button", { class: "btn gold", on: { click: () => showTab("market") } }, "Browse listings"))); return;
   }
-  box.replaceChildren(head, h("div", { class: "grid", style: "grid-template-columns:repeat(auto-fill,minmax(360px,1fr))" }, S.deals.map(dealCard)));
+  box.replaceChildren(head, h("div", { class: "deals" }, mine.map(dealCard)));
 }
 
 /* ---------- about tab ---------- */
 function renderContracts(){
   const rows = [["Surety escrow", CFG.surety], ["Marketplace", MARKET_OK ? CFG.market : "not set"], ["Test token (" + CFG.tokenSymbol + ")", CFG.token], ["Platform guardian", CFG.guardian]];
-  $("#contracts").replaceChildren(...rows.map(r => h("div", { class: "row", style: "margin:4px 0" }, h("span", { class: "muted", style: "min-width:150px" }, r[0]), h("span", { class: "mono" }, r[1]),
-    /^0x/.test(r[1]) ? [copyBtn(r[1]), h("a", { href: CFG.explorerAddr + toQor(r[1]), target: "_blank", rel: "noopener" }, "explorer ↗")] : null)));
+  $("#contracts").replaceChildren(...rows.map(r => h("div", { class: "row", style: "margin:6px 0" }, h("span", { class: "muted", style: "min-width:160px" }, r[0]), h("span", { class: "mono" }, r[1]),
+    /^0x/.test(r[1]) ? [copyBtn(r[1]), h("a", { href: CFG.explorerAddr + toQor(r[1]), target: "_blank", rel: "noopener" }, "Explorer")] : null)));
 }
 
 /* ===================== navigation ===================== */
+const TABS = ["market", "profile", "deals", "about"];
 function showTab(name){
   S.tab = name;
-  for(const t of ["market", "profile", "deals", "about"]) $("#tab-" + t).classList.toggle("hidden", t !== name);
+  $("#tab-market").classList.toggle("hidden", name !== "market");
+  $("#otherMain").classList.toggle("hidden", name === "market");
+  for(const t of ["profile", "deals", "about"]) $("#tab-" + t).classList.toggle("hidden", t !== name);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   if(location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
   if(name === "profile") renderProfile();
-  if(name === "deals"){ renderDeals(); if(S.account) loadDeals(); }
+  if(name === "deals"){ renderDeals(); if(S.account) loadLive(false); }
   window.scrollTo({ top: 0 });
 }
 
 /* ===================== init ===================== */
 function init(){
-  const cat = $("#cat");
-  cat.replaceChildren(h("option", { value: "All" }, "All categories"), ...CATEGORIES.map(c => h("option", { value: c }, c)));
-  cat.addEventListener("change", () => { S.filter.cat = cat.value; renderMarket(); });
-  $("#q").addEventListener("input", e => { S.filter.q = e.target.value; renderMarket(); });
-  $("#reload").addEventListener("click", () => { loadMarket(); refreshAccount(); });
+  $("#q").addEventListener("input", e => { S.filter.q = e.target.value; renderListings(); });
+  $("#reload").addEventListener("click", () => { loadLive(true); refreshAccount(); });
+  $("#ctaPost").addEventListener("click", () => showTab("profile"));
+  $("#ctaBrowse").addEventListener("click", e => { e.preventDefault(); $("#listings").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" }); });
   $("#connectBtn").addEventListener("click", () => { if(!S.account) connect(false); else { navigator.clipboard && navigator.clipboard.writeText(S.account).then(() => toast("Address copied.", "ok")).catch(() => {}); } });
   document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
-  window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if(["market", "profile", "deals", "about"].includes(t) && t !== S.tab) showTab(t); });
+  window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if(TABS.includes(t) && t !== S.tab) showTab(t); });
 
-  renderConnect(); renderChips(); renderOnboard(); renderContracts();
-  renderProfile(); renderDeals();
-  const t0 = location.hash.slice(1);
-  if(["market", "profile", "deals", "about"].includes(t0)) showTab(t0);
+  renderConnect(); renderChips(); renderOnboard(); renderContracts(); renderTicker(); renderBoard(); renderListings(); renderProfile(); renderDeals(); renderAgo();
+  const t0 = location.hash.slice(1); if(TABS.includes(t0) && t0 !== "market") showTab(t0);
 
   S.read = publicProvider(); bind();
-  loadMarket().then(() => connect(true));
-  setInterval(() => { if(S.account) refreshAccount(); }, 45000);
+  loadLive(true).then(() => connect(true));
+  setInterval(() => { if(!document.hidden) loadLive(false); }, POLL_MS);
+  setInterval(pollBlock, 5000);
+  setInterval(renderAgo, 1000);
+  setInterval(() => { if(S.account && !document.hidden) refreshAccount(); }, 45000);
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) loadLive(false); });
 }
 init();
 })();
