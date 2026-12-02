@@ -1007,6 +1007,7 @@ function profileCard(v, addr){
 }
 function renderProfile(){
   const box = $("#tab-profile");
+  if (box && box.contains(document.activeElement) && document.getElementById("profForm")) return;
   if(!S.account){
     box.replaceChildren(h("div", { class: "empty" }, h("h3", null, "Connect your wallet"), h("p", null, "Your profile is tied to your wallet address."), h("button", { class: "btn gold", on: { click: () => connect(false) } }, "Connect wallet"))); return;
   }
