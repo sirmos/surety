@@ -298,8 +298,9 @@ footer .wrap{position:relative}
   </div>
 </header>
 
+<noscript><div class="notice err" style="margin:16px 20px">Surety needs JavaScript to read the blockchain.</div></noscript>
 <div class="wrap" style="padding-top:16px">
-  <div id="fatal" class="notice err hidden">Could not load the ethers library. Check your connection, or put <code>ethers.umd.min.js</code> next to this page.</div>
+  <div id="winBanner" class="notice warn hidden" role="status"></div>
   <div id="cfgWarn" class="notice warn hidden"></div>
 </div>
 
@@ -345,11 +346,11 @@ footer .wrap{position:relative}
   </div>
 
   <div class="ledger" id="ledger">
-    <div class="cell"><div class="k">Held in escrow now</div><div class="v"><span id="n-escrow">0</span><small>tUSD</small></div></div>
-    <div class="cell"><div class="k">Paid out to freelancers</div><div class="v"><span id="n-paid">0</span><small>tUSD</small></div></div>
-    <div class="cell"><div class="k">Open listings</div><div class="v"><span id="n-list">0</span></div></div>
-    <div class="cell"><div class="k">Members</div><div class="v"><span id="n-mem">0</span></div></div>
-    <div class="cell"><div class="k">Escrow deals</div><div class="v"><span id="n-deals">0</span></div></div>
+    <div class="cell"><div class="k">Held in escrow now</div><div class="v"><span id="n-escrow">–</span><small>tUSD</small></div></div>
+    <div class="cell"><div class="k">Paid out to freelancers</div><div class="v"><span id="n-paid">–</span><small>tUSD</small></div></div>
+    <div class="cell"><div class="k">Open listings</div><div class="v"><span id="n-list">–</span></div></div>
+    <div class="cell"><div class="k">Members</div><div class="v"><span id="n-mem">–</span></div></div>
+    <div class="cell"><div class="k">Escrow deals</div><div class="v"><span id="n-deals">–</span></div></div>
     <div class="liveCell"><span class="row" style="gap:8px"><span class="pulse"></span><b style="color:var(--text)">Live on testnet</b></span><span id="ago">Loading…</span></div>
   </div>
 
@@ -422,7 +423,7 @@ footer .wrap{position:relative}
 <script>
 (function(){
 "use strict";
-if(!window.ethers){ document.getElementById("fatal").classList.remove("hidden"); return; }
+if(!window.ethers){ const d = document.createElement("div"); d.className = "notice err"; d.style.margin = "16px 20px"; d.textContent = "Could not load the ethers library. Check your connection, or put ethers.umd.min.js next to this page."; document.body.prepend(d); return; }
 const { ethers } = window;
 
 /* ===================== config ===================== */
@@ -436,6 +437,7 @@ const CFG = {
   token: "0x7DDe6AB6b3C0434Fd8183073a444F38bD9BCB1dC",
   market: "0x52C491ccfa73bD1b532D74490d9BFa7A1a053F7B",
   guardian: "0x2B3Da5827bb7C98329036dEa1A4c6a12B719F943",
+  guardianAlt: "0xfd7bc4faf40ca8367954bb3879f7b883e27124f8",
   tokenSymbol: "tUSD",
   tokenDecimals: 18,
   faucet: "https://dashboard.qorechain.io/faucet",
@@ -584,8 +586,20 @@ async function retry(fn, tries){
   }
 }
 
+function errText(e){
+  const parts = [], seen = new Set();
+  const walk = (x, d) => {
+    if(x == null || d > 5) return;
+    if(typeof x === "string"){ parts.push(x); return; }
+    if(typeof x !== "object" || seen.has(x)) return;
+    seen.add(x);
+    for(const k of ["shortMessage", "message", "reason", "error", "info", "data"]) if(k in x) walk(x[k], d + 1);
+  };
+  walk(e, 0);
+  return parts.join(" | ");
+}
 function friendly(e){
-  const m = String((e && (e.shortMessage || e.message)) || e || "Unknown error");
+  const m = errText(e) || String(e || "Unknown error");
   const rv = e && e.revert && e.revert.name;
   const map = {
     NotAllowed: "You are not allowed to do that on this deal.",
@@ -600,10 +614,11 @@ function friendly(e){
   if(rv && map[rv]) return map[rv];
   for(const k of Object.keys(map)) if(new RegExp("\\b" + k + "\\b").test(m)) return map[k];
   if((e && (e.code === "ACTION_REJECTED" || e.code === 4001)) || /user rejected|user denied/i.test(m)) return "You cancelled the request in your wallet.";
-  if(/no open EVM authorisation window/i.test(m)) return "Your EVM window is closed or has expired. Open a new one in QoreX (choose “Any contract”), then try again.";
-  if(/window exhausted/i.test(m)) return "Your EVM window ran out of transactions or spending cap. Open a new one in QoreX with larger limits.";
   if(/does not admit this transaction|native QOR transfers only/i.test(m)) return "Your EVM window only allows QOR transfers. Reopen it in QoreX and choose “Any contract”.";
+  if(/no open EVM authori[sz]ation window/i.test(m)) return "Your EVM window is closed or has expired. Open a new one in QoreX (MetaMask on QoreChain, choose “Any contract”), then try again.";
+  if(/window exhausted/i.test(m)) return "Your EVM window ran out of transactions or spending cap. Open a new one in QoreX with larger limits.";
   if(/post-quantum key/i.test(m)) return "This account has no registered post-quantum key yet. Open an EVM window in QoreX, which registers it for you.";
+  if(/EVM authori[sz]ation window/i.test(m)) return "Your EVM window is closed, expired or too small for this. Open a new one in QoreX (MetaMask on QoreChain, choose “Any contract”), then try again.";
   if(/insufficient funds/i.test(m)) return "Not enough QOR to pay the network fee. Get test QOR from the faucet.";
   if(/nonce too low/i.test(m)) return "Your wallet's nonce is out of date. Open the EVM window first, then in MetaMask use Settings, Advanced, Clear activity tab data, and retry.";
   return m.length > 240 ? m.slice(0, 240) + "…" : m;
@@ -620,7 +635,7 @@ const S = {
   read: null, M: null, S: null, T: null,
   services: [], profiles: new Map(), members: [], allDeals: [], events: [],
   counts: null, block: 0, lastLive: 0, liveErr: false, prevDeals: null, prevSvc: null, flash: new Set(),
-  marketState: "idle", marketErr: "", setupClosed: false,
+  marketState: "idle", marketErr: "", setupClosed: false, busy: 0, profDirty: false, bt: null, samples: [],
   qorBal: null, tokBal: null, win: null,
   blockTs: 0, blockAt: 0, tab: "market", filter: { cat: "All", q: "" }
 };
@@ -701,9 +716,9 @@ async function checkWindow(){
 }
 
 /* ===================== live data ===================== */
-async function loadProfiles(addrs){
+async function loadProfiles(addrs, force){
   if(!S.M) return;
-  const need = [...new Set(addrs)].filter(a => !S.profiles.has(a));
+  const need = [...new Set(addrs)].filter(a => force || !S.profiles.has(a));
   for(let i = 0; i < need.length; i += 40){
     const chunk = need.slice(i, i + 40);
     const res = await limited(() => S.M.getProfiles(chunk));
@@ -719,11 +734,10 @@ async function loadServices(){
   if(S.prevSvc) for(const s of list) if(!S.prevSvc.has(s.id)) S.flash.add("svc:" + s.id);
   S.prevSvc = new Set(list.map(s => s.id));
   S.services = list;
-  S.profiles.clear();
   const mc = S.counts.members, start = Math.max(0, mc - 50);
   const members = mc ? (await limited(() => S.M.getMembers(start, 50))).map(a => ethers.getAddress(a)) : [];
   S.members = members;
-  await loadProfiles(list.map(s => s.owner).concat(members, S.account ? [S.account] : []));
+  await loadProfiles(list.map(s => s.owner).concat(members, S.account ? [S.account] : []), true);
 }
 async function loadAllDeals(){
   const total = S.counts.deals, out = [];
@@ -758,7 +772,7 @@ async function loadLive(full){
     const sc = Number(await limited(() => S.M.serviceCount()));
     const mc = Number(await limited(() => S.M.memberCount()));
     const dc = Number(await limited(() => S.S.dealCount()));
-    S.block = bn;
+    S.block = bn; noteBlock(bn);
     const changed = !S.counts || S.counts.services !== sc || S.counts.members !== mc;
     S.counts = { services: sc, members: mc, deals: dc };
     if(full || changed) await loadServices();
@@ -773,9 +787,15 @@ async function loadLive(full){
   renderAll();
   S.flash.clear();
 }
+function noteBlock(b){
+  const now = Date.now();
+  S.samples.push({ t: now, b }); if(S.samples.length > 24) S.samples.shift();
+  const a = S.samples[0], z = S.samples[S.samples.length - 1];
+  if(z.t - a.t >= 20000 && z.b > a.b) S.bt = ((z.t - a.t) / 1000) / (z.b - a.b);
+}
 async function pollBlock(){
   if(document.hidden || !S.read) return;
-  try{ S.block = Number(await S.read.getBlockNumber()); renderBlock(); }catch(_){}
+  try{ S.block = Number(await S.read.getBlockNumber()); noteBlock(S.block); renderBlock(); }catch(_){}
 }
 
 /* ===================== transactions ===================== */
@@ -789,7 +809,15 @@ async function waitReceipt(hash){
   }
   throw new Error("Timed out waiting for confirmation. Check the explorer for the transaction.");
 }
+async function ensureWindowReady(need){
+  await checkWindow();
+  const w = S.win || { state: "unknown" };
+  if(w.state === "closed") throw new Error("Your EVM window is closed or has expired, so the chain would refuse this. Open a new one in QoreX (MetaMask on QoreChain, choose Any contract), then try again.");
+  if(w.state === "scoped") throw new Error("Your EVM window only allows QOR transfers. Reopen it in QoreX and choose Any contract.");
+  if(w.state !== "unknown" && w.txs < need) throw new Error("Your EVM window has " + w.txs + " transaction" + (w.txs === 1 ? "" : "s") + " left but this needs " + need + ". Open a new window in QoreX.");
+}
 async function send(label, contract, fn, args, fallbackGas){
+  await ensureWindowReady(1);
   const c = contract.connect(S.signer);
   let gasLimit;
   try{ const est = await c[fn].estimateGas(...args); gasLimit = (est * 13n) / 10n + 20000n; }
@@ -806,9 +834,14 @@ async function send(label, contract, fn, args, fallbackGas){
 }
 async function run(btn, fn){
   let label;
+  S.busy++;
   if(btn){ btn.disabled = true; label = btn.textContent; btn.textContent = "Working…"; }
   try{ await fn(); }catch(e){ console.error(e); toast(friendly(e), "err"); }
-  finally{ if(btn){ btn.disabled = false; btn.textContent = label; } }
+  finally{
+    S.busy--;
+    if(btn){ btn.disabled = false; btn.textContent = label; }
+    if(S.busy === 0){ renderDeals(); renderProfile(); }
+  }
 }
 
 /* ===================== rendering ===================== */
@@ -828,13 +861,22 @@ function renderChips(){
   b.className = "chip" + (S.qorBal != null && S.qorBal < ethers.parseEther("0.2") ? " warn" : "");
   w.classList.remove("hidden");
   const ws = S.win ? S.win.state : "unknown";
-  const text = { open: "EVM window open, " + (S.win && S.win.txs) + " txs left",
-    low: "EVM window almost used up, " + (S.win && S.win.txs) + " txs left",
+  const mins = (S.bt && S.win && S.win.blocks) ? Math.max(1, Math.round(S.win.blocks * S.bt / 60)) : null;
+  const left = (S.win && S.win.txs) + " txs" + (mins ? ", about " + mins + " min" : "") + " left";
+  const text = { open: "EVM window open, " + left,
+    low: "EVM window almost used up, " + left,
     scoped: "Window allows QOR transfers only. Reopen with Any contract",
     closed: "No open EVM window. Open one in QoreX",
     unknown: "EVM window status unknown. Open one in QoreX" }[ws];
   w.className = "chip " + ({ open: "good", low: "warn", scoped: "warn", closed: "bad", unknown: "info" }[ws]);
   w.replaceChildren(text);
+  const bn = $("#winBanner");
+  if(ws === "closed" || ws === "scoped" || (ws === "low" && S.win.txs === 0)){
+    bn.classList.remove("hidden");
+    bn.replaceChildren(h("b", null, ws === "scoped" ? "Your EVM window only allows QOR transfers. " : "Your EVM window is closed. "),
+      "Nothing you sign here will work until you open a new one in QoreX: tap MetaMask on QoreChain, choose ", h("b", null, "Any contract"), ", then 3000 blocks, 20 transactions, cap 10 QOR. ",
+      h("a", { href: CFG.windowGuide, target: "_blank", rel: "noopener" }, "Guide"));
+  } else bn.classList.add("hidden");
 }
 function copyBtn(text){
   return h("button", { class: "copy", type: "button", on: { click: async () => {
@@ -1005,9 +1047,13 @@ function profileCard(v, addr){
     h("div", { class: "row", style: "gap:6px" }, v.fl ? h("span", { class: "pill" }, "Offers services") : null, v.cl ? h("span", { class: "pill" }, "Hires") : null),
     link ? h("p", { style: "margin:10px 0 0" }, h("a", { href: link, target: "_blank", rel: "noopener noreferrer nofollow", style: "color:var(--paper-ink)" }, link)) : null);
 }
-function renderProfile(){
+function renderProfile(force){
   const box = $("#tab-profile");
-  if (document.getElementById("profForm") && !window._forceProfRender) return;
+  if(!force){
+    if(S.busy > 0 || S.profDirty) return;
+    const ae = document.activeElement;
+    if(ae && box.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+  }
   if(!S.account){
     box.replaceChildren(h("div", { class: "empty" }, h("h3", null, "Connect your wallet"), h("p", null, "Your profile is tied to your wallet address."), h("button", { class: "btn gold", on: { click: () => connect(false) } }, "Connect wallet"))); return;
   }
@@ -1032,7 +1078,7 @@ function renderProfile(){
     if(!f.fl.checked && !f.cl.checked) throw new Error("Pick at least one role.");
     if(link && !safeLink(link)) throw new Error("The link must start with https://");
     await send("Save profile", S.M, "setProfile", [{ name: f.name.value.trim(), bio: f.bio.value.trim(), skills: f.skills.value.trim(), country: f.country.value.trim(), link, isFreelancer: f.fl.checked, isClient: f.cl.checked }], 1200000n);
-    await loadLive(true); await refreshAccount(); window._forceProfRender = true; renderProfile(); window._forceProfRender = false;
+    S.profDirty = false; await loadLive(true); await refreshAccount(); renderProfile(true);
   }) } }, has ? "Update profile" : "Create profile");
   const left = [
     h("h2", null, has ? "Your profile" : "Create your profile"),
@@ -1062,7 +1108,7 @@ function servicesPanel(){
     const days = parseInt(f.days.value, 10);
     if(!(days >= 1 && days <= 365)) throw new Error("Delivery time must be 1 to 365 days.");
     await send("Post service", S.M, "createService", [{ title, description: f.desc.value.trim(), category: f.cat.value, token: CFG.token, price, deliveryDays: days }], 1500000n);
-    await loadLive(true); await refreshAccount(); window._forceProfRender = true; renderProfile(); window._forceProfRender = false;
+    S.profDirty = false; await loadLive(true); await refreshAccount(); renderProfile(true);
   }) } }, "Post service");
   const mine = S.services.filter(s => sameAddr(s.owner, S.account)).sort((a, b) => b.id - a.id);
   return h("div", { style: "margin-top:30px", id: "svcForm" },
@@ -1076,7 +1122,7 @@ function servicesPanel(){
       h("div", { class: "foot" },
         h("div", { class: "ftop" }, h("span", { class: "mine" }, s.active ? "Visible in the market" : "Hidden"), h("div", { class: "amt" }, h("b", null, fmtAmt(s.price)), h("small", null, CFG.tokenSymbol))),
         h("div", { class: "go" }, h("button", { class: "btn ink sm", on: { click: ev => run(ev.currentTarget, async () => {
-          await send(s.active ? "Hide service" : "Show service", S.M, "setServiceActive", [s.id, !s.active], 150000n); await loadLive(true); renderProfile();
+          await send(s.active ? "Hide service" : "Show service", S.M, "setServiceActive", [s.id, !s.active], 150000n); await loadLive(true); renderProfile(true);
         }) } }, s.active ? "Hide" : "Show again"))))))
       : h("p", { class: "muted" }, "You have not posted a service yet."));
 }
@@ -1093,7 +1139,8 @@ async function openHire(s){
   await refreshChainTime();
   const p = S.profiles.get(s.owner), dlg = $("#hireDlg");
   const refund = h("input", { value: S.account, spellcheck: false });
-  const guard = h("input", { value: CFG.guardian, spellcheck: false });
+  const useAlt = sameAddr(CFG.guardian, s.owner) || sameAddr(CFG.guardian, S.account);
+  const guard = h("input", { value: useAlt ? CFG.guardianAlt : CFG.guardian, spellcheck: false });
   const deadline = Math.floor(chainNow()) + s.deliveryDays * 86400;
   const go = h("button", { class: "btn gold", on: { click: ev => run(ev.currentTarget, async () => {
     let refundTo, guardian;
@@ -1103,6 +1150,7 @@ async function openHire(s){
     const bal = await limited(() => S.T.balanceOf(S.account));
     if(bal < s.price) throw new Error("You need " + fmtAmt(s.price) + " " + CFG.tokenSymbol + " but have " + fmtAmt(bal) + ". Use “Get 1,000 " + CFG.tokenSymbol + "” in the setup steps.");
     const allowance = await limited(() => S.T.allowance(S.account, CFG.surety));
+    await ensureWindowReady(allowance < s.price ? 2 : 1);
     if(allowance < s.price) await send("Approve " + CFG.tokenSymbol, S.T, "approve", [CFG.surety, s.price], 150000n);
     await send("Lock funds in escrow", S.S, "createDeal", [s.owner, refundTo, guardian, s.token, s.price, BigInt(deadline)], 600000n);
     dlg.close(); toast("Funds are locked. The freelancer can now start.", "ok");
@@ -1117,7 +1165,7 @@ async function openHire(s){
     h("p", { class: "small muted" }, "Your money goes into the Surety escrow, not to the freelancer. The terms are fixed once you confirm. You approve the payment after delivery. If nothing is delivered by the deadline, the money returns to your refund address."),
     h("details", null, h("summary", null, "Advanced: refund address and guardian"),
       field("Refund address", refund, "Where money goes if the deal is cancelled or expires. A separate safe address means a stolen everyday key can't redirect refunds."),
-      field("Guardian", guard, "Only this account can cancel before delivery. It must differ from you and the freelancer.")),
+      field("Guardian", guard, useAlt ? "The usual platform guardian is one of the two parties here, so a backup guardian address is filled in. It must differ from you and the freelancer." : "Only this account can cancel before delivery. It must differ from you and the freelancer.")),
     h("div", { class: "row between", style: "margin-top:14px" }, h("button", { class: "btn", on: { click: () => dlg.close() } }, "Cancel"), go)));
   dlg.showModal();
 }
@@ -1156,8 +1204,9 @@ function dealCard(d){
     hint.length ? h("div", { class: "muted small" }, hint.join(". ")) : null,
     acts.length ? h("div", { class: "actions" }, acts) : null);
 }
-function renderDeals(){
+function renderDeals(force){
   const box = $("#tab-deals");
+  if(!force && S.busy > 0) return;
   if(!S.account){
     box.replaceChildren(h("div", { class: "empty" }, h("h3", null, "Connect your wallet"), h("p", null, "Your deals are the ones where your address is the client, freelancer or guardian."), h("button", { class: "btn gold", on: { click: () => connect(false) } }, "Connect wallet"))); return;
   }
@@ -1174,7 +1223,7 @@ function renderDeals(){
 
 /* ---------- about tab ---------- */
 function renderContracts(){
-  const rows = [["Surety escrow", CFG.surety], ["Marketplace", MARKET_OK ? CFG.market : "not set"], ["Test token (" + CFG.tokenSymbol + ")", CFG.token], ["Platform guardian", CFG.guardian]];
+  const rows = [["Surety escrow", CFG.surety], ["Marketplace", MARKET_OK ? CFG.market : "not set"], ["Test token (" + CFG.tokenSymbol + ")", CFG.token], ["Platform guardian", CFG.guardian], ["Backup guardian", CFG.guardianAlt]];
   $("#contracts").replaceChildren(...rows.map(r => h("div", { class: "row", style: "margin:6px 0" }, h("span", { class: "muted", style: "min-width:160px" }, r[0]), h("span", { class: "mono" }, r[1]),
     /^0x/.test(r[1]) ? [copyBtn(r[1]), h("a", { href: CFG.explorerAddr + toQor(r[1]), target: "_blank", rel: "noopener" }, "Explorer")] : null)));
 }
@@ -1188,13 +1237,14 @@ function showTab(name){
   for(const t of ["profile", "deals", "about"]) $("#tab-" + t).classList.toggle("hidden", t !== name);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   if(location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
-  if(name === "profile") renderProfile();
-  if(name === "deals"){ renderDeals(); if(S.account) loadLive(false); }
+  if(name === "profile"){ S.profDirty = false; renderProfile(true); }
+  if(name === "deals"){ renderDeals(true); if(S.account) loadLive(false); }
   window.scrollTo({ top: 0 });
 }
 
 /* ===================== init ===================== */
 function init(){
+  $("#tab-profile").addEventListener("input", () => { S.profDirty = true; });
   $("#q").addEventListener("input", e => { S.filter.q = e.target.value; renderListings(); });
   $("#reload").addEventListener("click", () => { loadLive(true); refreshAccount(); });
   $("#ctaPost").addEventListener("click", () => showTab("profile"));
